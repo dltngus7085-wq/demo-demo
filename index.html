@@ -1,0 +1,2169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CEO-AOI | AI 기반 반도체 패키지 외관검사</title>
+<meta name="description" content="CEO-AOI · Automated Visual Defect Detection System · AI 기반 반도체 패키지 외관검사">
+<style>
+:root{color-scheme:light;--ink:#192b38;--muted:#465d6f;--line:#d7e2e9;--accent:#145f77;--soft:#e9f5f7;--bg:#f4f7fa;--danger:#9c392c;--green:#246540}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Malgun Gothic",system-ui,sans-serif}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.55}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #1689a6;outline-offset:3px}
+header{background:#152c37;color:#fff;padding:14px clamp(16px,5vw,60px);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header strong{font-size:18px;letter-spacing:-.03em}
+header span{font-size:13px;color:#cfdee5}
+main{max-width:1200px;margin:auto;padding:32px 20px 60px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.2;letter-spacing:-.04em}
+h2{font-size:20px;letter-spacing:-.02em}
+h3{font-size:16px}
+p,small{color:var(--muted)}
+small{font-size:13px}
+.page-head,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.page-head{margin-bottom:22px}
+.page-head p{margin-top:7px}
+.products{display:grid;gap:8px}
+.product-row,.panel{background:#fff;border:1px solid var(--line);border-radius:13px}
+.product-row{display:flex;min-width:0;align-items:center;gap:8px;padding:4px 10px 4px 4px}
+.product-open{flex:1;min-width:0;text-align:left;background:transparent;border:0;border-radius:8px;color:var(--ink);font-size:18px;font-weight:650;padding:10px 13px;overflow-wrap:anywhere}
+.product-open:hover{background:#edf6f9}
+.product-delete{flex:none}
+.panel{padding:22px;margin-bottom:16px;overflow:hidden}
+.search-field{max-width:460px;margin-bottom:12px}
+.search-field label{margin-top:0}
+.record-filters{display:grid;grid-template-columns:minmax(0,460px) minmax(120px,180px);gap:12px;align-items:end;margin-top:14px}
+.record-filters .search-field{margin-bottom:0}
+.training-folders{margin-top:16px}
+.history-controls{margin-top:16px}
+.history-controls .search-field{margin-bottom:0}
+.history-title{margin-top:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:8px 13px;font-weight:600}
+.btn:hover{background:#f2f7fa}
+.primary,.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+.danger{color:var(--danger)}
+.danger:hover{background:#fbeeea}
+.danger-solid,.danger-solid:hover{background:var(--danger);border-color:var(--danger);color:white}
+.back{margin-bottom:16px}
+.pill{display:inline-block;background:var(--soft);color:#17566c;border-radius:30px;padding:3px 10px;font-size:13px;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--line);margin-bottom:18px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 12px;font-weight:650}
+nav button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-weight:600;margin:12px 0 7px}
+input[type=text],input[type=search],input[type=email],input[type=password],textarea,select{width:100%;padding:8px;border:1px solid #b9ccd7;border-radius:7px;background:white;color:var(--ink)}
+textarea{resize:vertical}
+input[type=file]{width:100%;color:var(--ink)}
+.image-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:0 14px}
+.image-choices>div{min-width:0}
+.image-choices input::file-selector-button{border:1px solid var(--line);border-radius:7px;background:#f5f8fa;color:var(--ink);padding:5px 9px;margin-right:7px;cursor:pointer}
+.image-selection{overflow-wrap:anywhere}
+.table-wrap td,.panel h2{overflow-wrap:anywhere}
+.panel p,.panel .actions{margin-top:8px}
+.note{padding:9px 12px;background:#ebf4f8;border-radius:7px}
+.steps{padding-left:22px;color:var(--muted)}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:650}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.metric{padding:12px;background:#f4f8fa;border-radius:8px;color:var(--muted)}
+.metric strong{display:block;font-size:25px;color:var(--ink)}
+.bar-row{display:grid;grid-template-columns:minmax(95px,160px) 1fr minmax(28px,auto);gap:10px;align-items:center;margin:9px 0}
+.bar-track{height:9px;background:#e6edf2;border-radius:20px;overflow:hidden}
+.bar-track span{display:block;background:#18859a;height:100%;border-radius:20px}
+.thumb{display:block;width:68px;height:52px;object-fit:contain;background:#e8eef3;border-radius:5px}
+.review-image{display:block;width:100%;max-height:400px;object-fit:contain;background:#eef3f6;border-radius:8px;margin-top:10px}
+
+dialog{max-width:min(94vw,490px);width:100%;border:1px solid var(--line);border-radius:12px;padding:22px;color:var(--ink)}
+dialog::backdrop{background:#10222d99}
+dialog .actions{margin-top:16px}
+dialog p{margin-top:8px;overflow-wrap:anywhere}
+.history-title h3{overflow-wrap:anywhere}
+fieldset{padding:0;border:0;margin:0}
+.checks label{display:inline-flex;gap:7px;align-items:center;margin:7px 12px 7px 0}
+@media(max-width:640px){main{padding:22px 12px}.panel{padding:15px}.columns,.record-filters{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}th,td{padding:7px}.bar-row{grid-template-columns:minmax(75px,120px) 1fr auto}}
+#task-dialog {width:min(500px,88vw);padding:30px;border:0;border-top:5px solid #14647a;border-radius:14px}
+#task-dialog::backdrop {background:rgba(12,31,44,.62)}
+#task-dialog[data-state="error"] {border-color:#b53d33}
+#task-dialog[data-state="done"] {border-color:#247353}
+#task-dialog h2 {font-size:1.65rem;margin:0 0 12px}
+#task-message {white-space:pre-line;overflow-wrap:anywhere}
+#task-dialog progress {width:100%;height:18px;accent-color:#126078}
+#task-count {font-weight:700}
+.defect-type-list{display:grid;gap:8px}
+.defect-type-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+</style>
+<style>
+:root{--accent:#205bd7;--ink:#152843;--muted:#576880;--line:#dce4ee;--bg:#f4f7fb}
+body{font-size:14px}
+.rail{position:fixed;inset:0 auto 0 0;width:204px;background:#0b203b;color:#fff;padding:28px 16px;display:flex;flex-direction:column;z-index:2}
+.brand{border-bottom:1px solid #30425b;padding:0 8px 22px;letter-spacing:.06em}.brand strong{font-size:24px}.brand span{display:block;color:#b7c8dc;font-size:13px;letter-spacing:0}
+.rail nav{display:grid;margin:22px 0;border:0;gap:4px}.rail nav button{text-align:left;border:0;color:#c6d4e6;padding:11px 14px;border-radius:6px;background:transparent}.rail nav button[aria-current=page]{background:#235bd6;color:white}.rail nav button:hover{background:#244363}
+.system{margin-top:auto;border-top:1px solid #30425b;padding:16px 6px 0;display:grid;gap:8px}.system small{color:#bed0e6}.system .btn{background:#183451;color:white;border-color:#39506a}
+main{margin:0 0 0 204px;max-width:none;padding:32px clamp(16px,2.5vw,48px)}h1{font-size:clamp(23px,2vw,34px)}h2{font-size:17px}.panel{border-radius:10px;padding:19px;box-shadow:0 2px 6px #11274605}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0}.kpi{border:1px solid var(--line);border-top:3px solid var(--tone);background:white;border-radius:8px;padding:16px}.kpi strong{display:block;font-size:30px;font-variant-numeric:tabular-nums}.kpi small{color:var(--tone)}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}.dash-grid .panel{min-width:0;margin:0}
+.tools{display:flex;gap:8px;align-items:center}.tools select{width:auto;max-width:160px}
+.recent{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));gap:8px;margin-top:14px}.sample{min-width:0;text-align:left;background:#fafcff;border:1px solid var(--line);border-radius:7px;padding:8px;color:var(--ink)}.sample img,.sample .placeholder{width:100%;height:88px;object-fit:contain;background:#edf2f7}.sample strong,.sample small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag{font-size:12px;font-weight:bold;color:#245978}
+.ring{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;flex:none;background:#eef2f7}.ring b{width:78px;height:78px;background:white;border-radius:100%;display:grid;place-items:center;font-size:23px}.dist{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:16px}.legend{list-style:none;padding:0;margin:0;flex:1;min-width:120px}.legend li{border-bottom:1px solid var(--line);padding:4px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.blank{padding:26px 0;color:var(--muted)}.trend{width:100%;height:132px}.axis{display:flex;justify-content:space-between}.key{font-size:12px;margin-right:12px}
+@media(max-width:1050px){.rail{width:166px}main{margin-left:166px}.kpis{gap:6px}.kpi{padding:10px}.dash-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.rail{position:static;width:auto;padding:12px 16px;display:block}.brand{padding:0;border:none}.brand strong{font-size:18px}.brand span{display:inline;margin-left:8px}.rail nav{display:flex;margin:8px 0;gap:2px}.rail nav button{padding:6px}.system{display:flex;align-items:center;gap:12px;padding:6px 0}.system button{margin-left:auto}main{margin:0;padding:18px 12px}.kpis{grid-template-columns:repeat(3,1fr)}.dash-grid{grid-template-columns:1fr}}
+
+.trend-stack{display:grid;gap:16px;min-width:0}
+.trend-stack+section{align-self:start}
+.trend-legend{display:flex;flex-wrap:wrap;row-gap:4px;margin:8px 0 5px}
+.trend-stack .trend{display:block;width:100%;height:auto}
+.trend-label{fill:var(--muted);font-size:11px}
+.trend-guide{stroke:var(--line)}
+.review-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(144px,100%),1fr));gap:10px;margin-top:16px}
+.sample .review-image,.sample .placeholder{display:grid;place-items:center;margin:5px 0}
+.review-grid .sample .review-image,.review-grid .sample .placeholder{height:112px}
+.sample:hover{border-color:var(--accent)}
+#record-dialog{width:min(90vw,880px);max-width:none}
+#record-dialog h2{min-width:0;overflow-wrap:anywhere}
+#record-dialog-body .review-image{max-height:60vh}
+#record-dialog-body .placeholder{display:grid;min-height:100px;place-items:center;background:#eef3f6;border-radius:8px;margin-top:10px}
+
+.review-status{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid;border-radius:8px;font-size:14px;line-height:1.5;margin:12px 0}
+.review-status span{font-size:13px}.review-status.pending{color:#8a4c08;background:#fff8e7;border-color:#ead39e}
+.review-status.complete{color:#166346;background:#eaf8f0;border-color:#a9d7be}.review-status.neutral{color:#50637c;background:#f1f5f9;border-color:#d6e0eb}
+.history-title-label{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.history-title-label .review-status{margin:0}
+.record-navigation{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}.record-navigation span{color:var(--muted);font-size:14px}
+.review-choice-group{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.review-choice{min-height:44px;padding:10px 16px;border:2px solid #cbd6e2;background:#fff;font-weight:650}
+.review-choice[aria-pressed=true].normal-choice{border-color:#19734e;background:#e7f6ed;color:#145b3f}
+.review-choice[aria-pressed=true].defect-choice{border-color:#b63a46;background:#fff0f0;color:#9b2434}
+.review-choice[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor}
+.review-save{margin-top:16px}#review-save-status{margin-top:10px;font-size:14px;overflow-wrap:anywhere}#review-save-status[role=alert]{color:#a52d34}
+#record-dialog-body h3{margin-top:18px}.history-title{gap:12px;margin:16px 0 8px}
+@media(max-width:600px){.record-navigation{flex-wrap:wrap}.review-choice-group{display:grid;grid-template-columns:1fr 1fr}.review-choice{font-size:14px;padding:9px}.review-status{width:100%}.history-title-label{width:100%}}
+
+</style>
+<style id="ceo-aoi-design">
+/* CEO-AOI: horizontal workspace, green inspection states, image-first results. */
+:root{--accent:#147447;--ink:#16273d;--muted:#667387;--line:#dce3eb;--bg:#f5f7fa;--soft:#edf7f0;--green:#147447}
+body{font:16px/1.6 "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.rail{position:sticky;inset:auto;top:0;width:100%;display:block;background:#fff;color:var(--ink);padding:0;z-index:5;border-bottom:1px solid var(--line);box-shadow:0 3px 14px #16273d06}
+.ceo-brandbar{max-width:1800px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px clamp(20px,3vw,48px)}
+.brand{display:flex;align-items:center;gap:14px;padding:0;border:0;letter-spacing:0;min-width:0}
+.brand .brand-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;background:#e9f5ee;border:1px solid #bcdac9;border-radius:11px;color:#147447;font-size:24px;line-height:1}
+.brand strong{font-size:26px;letter-spacing:-1px;line-height:1.1;color:#142e4a;white-space:nowrap}.brand-copy{display:flex;align-items:center;gap:18px;min-width:0}
+.brand span.brand-tagline{border-left:1px solid #cbd6e0;padding-left:18px;color:#526173;display:block;font-size:13px;letter-spacing:.025em;font-style:normal}
+.brand-tagline small{display:block;font-size:12px;color:#7c8795;letter-spacing:0;margin-top:2px}
+.system{margin:0;padding:0;border:0;display:flex;align-items:center;gap:14px;min-width:0}.system small{color:#68778a;font-size:12px;max-width:220px}.system .btn{background:#fff;color:#263b50;border-color:#d6e0e8;white-space:nowrap;font-size:14px;margin:0}
+.ceo-navline{background:#fff;border-top:1px solid #edf1f5}.rail nav{max-width:1800px;margin:0 auto;padding:0 clamp(20px,3vw,48px);display:flex;gap:10px;border:0;overflow-x:auto;scrollbar-width:thin}
+.rail nav button{position:relative;border:0;border-radius:0;background:transparent;color:#657286;padding:13px 24px;font-size:15px;font-weight:650;white-space:nowrap;text-align:center}
+.rail nav button:hover{background:#f5f8f6;color:#176c47}.rail nav button[aria-current=page]{background:#eef7f1;color:#12623d;box-shadow:inset 0 -3px #17774b}
+main{margin:0 auto;max-width:1800px;padding:25px clamp(20px,3vw,48px) 64px}
+h1{font-size:clamp(23px,2.1vw,32px);letter-spacing:-.04em}h2{font-size:18px;line-height:1.45}h3{font-size:16px}
+.page-head{margin:20px 0}.page-head p{font-size:14px;margin-top:6px}.back{margin-bottom:14px}.back .tools{gap:12px}.back .tools select{max-width:320px}.tools select{font-size:14px}
+.workspace-context{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr) auto;align-items:center;gap:22px;padding:4px 0 18px;border-bottom:1px solid #dfe5eb;margin-bottom:0}.workspace-product-select{display:flex;align-items:center;gap:10px;min-width:0}.workspace-product-select>span{font-size:14px;font-weight:650;white-space:nowrap}.workspace-product-select select{width:100%;min-width:0}.workspace-product-heading{border-left:1px solid #d9e2e8;padding-left:22px;min-width:0}.workspace-product-heading h1{font-size:18px;line-height:1.4;overflow-wrap:anywhere}.workspace-product-heading p{font-size:12px;margin-top:3px}.workspace-product-heading .btn{min-height:30px;padding:4px 9px;font-size:12px}.workspace-product-heading form{margin-top:12px}.workspace-product-heading .actions{gap:10px}.workspace-tools{gap:8px;flex-wrap:wrap;justify-content:flex-end}.workspace-tools .btn{font-size:13px}
+.btn{border-radius:7px;font-size:14px;min-height:38px;padding:8px 13px;border-color:#d4dde6;box-shadow:none}.btn.primary{background:#147447;border-color:#147447;color:#fff}.btn.primary:hover{background:#0d6038}.btn.danger{color:#a63643;background:#fff7f7;border-color:#eed0d4}
+input,select,textarea{border:1px solid #cfd9e3;border-radius:7px;background:#fff;color:var(--ink);font-size:14px}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #8fbea5;outline-offset:2px}
+.panel{border:1px solid #d9e2ea;border-radius:11px;padding:20px;background:#fff;box-shadow:0 2px 6px #172b4103;margin-bottom:18px}
+.panel>h2{margin-bottom:14px}.panel p{font-size:14px}.pill{background:#eaf3ee;color:#2c6550;border-radius:6px;font-size:12px}
+.workflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;margin:18px 0 20px;padding:0}
+.workflow li{display:flex;align-items:center;gap:10px;position:relative;color:#8791a0;font-weight:650;font-size:15px;padding:11px 14px;border:1px solid #e1e7ec;border-radius:8px;background:#f9fafb}
+.workflow li:not(:last-child)::after{content:"";position:absolute;width:25px;height:2px;background:#d8e1e8;right:-25px;top:50%}
+.step-mark{display:grid;place-items:center;width:25px;height:25px;border:1px solid #cdd6e0;border-radius:50%;font-size:13px;background:#fff;flex:none}
+.workflow li.done{color:#16613f;background:#eff8f2;border-color:#c7dfd0}.workflow li.done .step-mark{background:#187b48;color:#fff;border-color:#187b48}.workflow li.active{color:#173950;border-color:#8ca79c;box-shadow:0 0 0 1px #c4dace}.workflow li.active .step-mark{background:#163c37;color:#fff;border-color:#163c37}
+.analysis-overview{padding:20px 22px;margin-bottom:20px}.analysis-overview>h2{font-size:14px;color:#6b7788;font-weight:600;margin-bottom:16px}
+@media(min-width:1100px){.analysis-overview{display:grid;grid-template-columns:minmax(340px,.85fr) minmax(0,1.5fr);column-gap:24px;row-gap:6px;padding:16px 20px}.analysis-overview>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}.analysis-context{grid-column:1/-1}.analysis-overview .analysis-context .history-controls{margin-bottom:12px}.analysis-overview>.history-title{grid-column:1;grid-row:2;margin:0;align-self:end}.analysis-overview .history-title-label{gap:8px}.analysis-overview .history-title-label h3{font-size:20px}.analysis-overview .history-title .btn{font-size:12px;padding:5px 8px;min-height:32px}.analysis-overview>.model-profile{grid-column:1;grid-row:3;margin:3px 0 8px;font-size:12px}.analysis-overview>.result-metrics{grid-column:2;grid-row:2/4;align-self:center;margin:0;gap:8px}.analysis-overview .result-metric{padding:12px 13px}.analysis-overview .result-metric strong{font-size:28px}.analysis-overview .result-metric span{font-size:13px}.analysis-overview>.history-title+form:not([hidden]){grid-column:1/-1;grid-row:4}}
+.analysis-context .history-controls{display:grid;grid-template-columns:minmax(200px,.75fr) auto minmax(260px,1.6fr);align-items:end;gap:12px;margin:0 0 20px}
+.analysis-context .history-controls>.search-field{margin:0}.analysis-context .history-controls>label{align-self:center;font-size:14px;white-space:nowrap;margin:22px 0 0}.analysis-context .history-controls>select{width:100%;margin:0;min-height:41px}.analysis-context .history-controls>small{grid-column:3;font-size:12px;margin-top:-7px}
+.history-title{margin:14px 0 8px}.history-title-label{gap:14px}.history-title-label h3{font-size:22px;letter-spacing:-.025em}.review-status{border-radius:7px;padding:6px 10px;font-size:13px}.review-status span{font-size:12px}
+.review-status.complete{background:#eaf6ed;border-color:#b9d7c1;color:#17663c}.review-status.pending{background:#fff8e8;border-color:#ead7ad;color:#876013}.model-profile{color:#788494;margin:0 0 18px}
+.result-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}.result-metric{border:1px solid transparent;border-radius:8px;padding:14px 18px;background:#f1f4f8}.result-metric span{font-size:14px;display:block;color:#526173}.result-metric strong{display:block;font-size:30px;line-height:1.45;font-variant-numeric:tabular-nums;font-weight:750}.result-metric.normal{background:#eaf6ee;color:#135c36}.result-metric.defect{background:#fbeced;color:#9c3442}.result-metric.waiting{background:#fff7e8;color:#946115}.result-metric.error{background:#f2f4f7;color:#637086}
+.analysis-workspace{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}.analysis-sidebar{min-width:0;display:grid;gap:16px}.analysis-sidebar .panel{margin:0;padding:17px}.analysis-sidebar h2{font-size:16px}.analysis-sidebar .review-status{width:100%;gap:3px;display:flex;flex-direction:column;align-items:flex-start;margin:0 0 12px}.analysis-sidebar .review-status span{font-size:12px}
+.inspection-history-list{display:grid;max-height:245px;overflow:auto;gap:4px}.history-item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:1px solid transparent;border-radius:7px;background:#fff;text-align:left;padding:10px;color:#516173;font:inherit}.history-item[aria-pressed=true]{background:#edf7ef;border-color:#c8dfce;color:#175d38}.history-item:hover{background:#f5f8f6}.history-item-main{min-width:0}.history-item-main strong{font-size:13px;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.history-item-main small{display:block;font-size:11px;margin-top:2px;color:#83908d}.history-count{font-size:12px;white-space:nowrap}
+.review-summary-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.review-summary-count{padding:10px 13px;border-radius:7px;background:#f2f5f7}.review-summary-count.normal{background:#edf7f0;color:#1b6841}.review-summary-count.defect{background:#fbf0f0;color:#9d3e48}.review-summary-count span{display:block;font-size:12px}.review-summary-count strong{font-size:24px;line-height:1.4}
+.analysis-sidebar .bar-row{grid-template-columns:minmax(60px,92px) 1fr 29px;gap:8px;font-size:13px}.analysis-sidebar .bar-track{height:8px;background:#e5eaf0}.analysis-sidebar .bar-track span{background:#21834e}.analysis-sidebar .bar-row strong{font-size:12px}.analysis-sidebar .table-wrap{margin-top:5px}.analysis-sidebar th,.analysis-sidebar td{font-size:12px;padding:7px 4px}.analysis-sidebar small{font-size:12px;color:#7a8795}
+.analysis-results{min-width:0;margin:0;padding:0;overflow:hidden}.result-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #e1e7ed}.result-panel-heading{color:#17623e;border-bottom:3px solid #1b7a46;font-size:18px;padding-bottom:10px;margin-bottom:-17px;align-self:stretch;display:flex;align-items:center}.result-toolbar{display:flex;align-items:center;gap:18px}.raw-toggle{display:flex;align-items:center;gap:9px;position:relative;font-size:13px;white-space:nowrap;margin:0;cursor:pointer}.raw-toggle input{position:absolute;opacity:0;width:1px;height:1px}.switch-track{width:35px;height:20px;background:#a6aeb7;border-radius:20px;position:relative}.switch-track::after{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003}.raw-toggle input:checked+.switch-track{background:#1c7f4b}.raw-toggle input:checked+.switch-track::after{left:17px}.raw-toggle input:focus-visible+.switch-track{outline:3px solid #8fbea5;outline-offset:3px}
+.view-mode-controls{display:flex;gap:4px}.view-mode{padding:5px 10px;font-size:12px;min-height:31px}.view-mode[aria-pressed=true]{background:#e8f5ec;border-color:#83b495;color:#17643f}
+.result-status-filters{display:flex;gap:8px;flex-wrap:wrap;padding:18px 20px 12px}.status-filter{padding:7px 13px;font-size:13px;min-height:35px}.status-filter[aria-pressed=true]{border-color:#25824b;background:#edf8ee;color:#166139;font-weight:700}
+.analysis-results>.search-field{padding:0 20px;margin:0 0 8px}.analysis-results>.search-field label{font-size:13px;margin-bottom:5px}.analysis-results>.search-field input{width:100%;min-height:38px}.result-view-note{padding:0 20px;font-size:12px!important;color:#8a96a4;margin-bottom:14px}
+.result-items{padding:0 16px 18px}.result-image-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.result-card{display:grid;grid-template-columns:90px minmax(0,1fr);gap:11px;padding:11px;border:1px solid #dfe6ed;background:#fff;border-radius:8px;text-align:left;color:var(--ink);font:inherit;min-height:146px;transition:border-color .15s,box-shadow .15s}.result-card:hover{border-color:#7da88b;box-shadow:0 3px 10px #123c2010}.result-card-image{background:#f0f3f5;border:1px solid #e1e7eb;display:grid;place-items:center;border-radius:6px;overflow:hidden;min-width:0;min-height:110px;align-self:stretch}.result-card-image .review-image{width:100%;height:110px;object-fit:contain}.result-card-image .placeholder{padding:6px;min-height:100px;font-size:11px;text-align:center;background:transparent}.result-card-image .placeholder small{font-size:11px;color:#8b95a1}
+.result-card-meta{min-width:0}.result-card-meta>strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.3;margin-bottom:7px}.decision-badge{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:2px 9px;margin-bottom:7px;line-height:1.6;background:#edf0f5;color:#58687b}.decision-badge.normal{background:#def2e5;color:#176437}.decision-badge.defect{background:#fbe0e3;color:#a83242}.decision-badge.waiting{background:#fff0cb;color:#8a6018}.decision-badge.error{background:#e6e8ed;color:#546276}.decision-line{display:flex;justify-content:space-between;gap:5px;font-size:12px;line-height:1.8;color:#738090}.decision-line b{font-weight:600;color:#45556a;font-size:12px}.result-card-types{display:block;font-size:12px;color:#3e5949;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}.result-card-reason{display:block;font-size:11px;color:#8c98a5;line-height:1.4;margin-top:4px}
+.result-footer{padding:14px 18px;border-top:1px solid #e2e8ee;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.pagination-group{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.result-count{font-size:12px!important;color:#6d7c8e}.result-pagination{display:flex;gap:4px;align-items:center}.result-pagination .btn{font-size:12px;padding:5px 9px;min-height:32px}.result-pagination [aria-current=page]{background:#197447;color:#fff;border-color:#197447}.result-footer>.btn{font-size:13px}.empty-state{padding:45px 20px;text-align:center;background:#f8fafb;border-radius:8px;color:#8794a2}
+.kpis{gap:14px;margin:22px 0}.kpi{border-top:0;border-left:3px solid var(--tone);border-radius:8px;padding:18px}.kpi strong{font-size:32px}.kpi span{font-size:14px}.dash-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}.dash-grid .recent{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.dash-grid .sample{padding:10px}.sample .tag{font-size:12px}
+.review-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.review-grid .sample{padding:12px;border-radius:9px;background:#fff}.review-grid .sample strong{font-size:14px}.review-grid .sample .placeholder,.review-grid .sample .review-image{height:145px}
+#record-dialog{width:min(1100px,94vw);max-height:92vh;padding:24px;border:1px solid #d7e1e8;border-radius:13px;overflow-y:auto}#record-dialog::backdrop{background:#142333a8}#record-dialog h2{font-size:20px}.record-navigation{justify-content:center;margin:12px 0}.record-navigation span{font-size:13px}
+.record-media{position:relative;display:grid;place-items:center;padding:16px 64px;background:#eef2f5;border:1px solid #e0e6ec;border-radius:9px;min-height:220px;margin-bottom:14px}.record-image-content{width:100%;min-width:0;display:grid;place-items:center}.record-media .review-image{display:block;width:auto;max-width:100%;max-height:54vh;object-fit:contain;margin:0}.record-media .placeholder{margin:0!important;min-height:180px!important;background:transparent!important;width:100%;text-align:center;display:grid;place-items:center}.record-media .image-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:60px;min-height:44px;border-radius:9px;background:#fffffff0;border:1px solid #c8d4df;box-shadow:0 3px 10px #162b4010;display:grid;place-items:center;font-size:40px;line-height:1;padding:0;color:#28475a}.record-media .image-arrow:hover{color:#147447;border-color:#72a88a;background:#fff}.record-media .image-arrow:disabled{opacity:.28;box-shadow:none;background:#f9fbfc}.image-arrow.previous{left:10px}.image-arrow.next{right:10px}#record-dialog-body>p{font-size:14px}#record-dialog-body>small{display:block;font-size:12px;margin-bottom:16px}
+.review-choice-group{gap:10px}.review-choice{font-size:14px;min-height:42px}.review-choice[aria-pressed=true].normal-choice{background:#e7f5eb}.review-choice[aria-pressed=true].defect-choice{background:#fff0f1}
+@media(min-width:1650px){.analysis-workspace{grid-template-columns:340px minmax(0,1fr)}.result-card{grid-template-columns:110px minmax(0,1fr)}.result-card-image .review-image{height:130px}.result-card-meta>strong{font-size:14px}.decision-line,.decision-line b{font-size:12px}}
+@media(max-width:1320px){.brand span.brand-tagline{font-size:11px}.brand-tagline small{font-size:11px}.system small{display:none}.result-image-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-workspace{grid-template-columns:275px minmax(0,1fr)}.result-card{grid-template-columns:90px minmax(0,1fr)}}
+@media(max-width:1000px){.workspace-context{grid-template-columns:1fr 1fr;gap:12px}.workspace-tools{grid-column:1/-1;justify-content:flex-start}.brand-copy{display:block}.brand span.brand-tagline{border:0;padding:4px 0 0;font-size:10px}.brand-tagline small{display:none}.rail nav button{padding:12px 18px}.analysis-workspace{grid-template-columns:235px minmax(0,1fr);gap:14px}.result-card{grid-template-columns:1fr}.result-card-image{min-height:120px}.result-card-image .review-image{height:120px}.analysis-context .history-controls{grid-template-columns:1fr}.analysis-context .history-controls>small{grid-column:1}.analysis-context .history-controls>label{display:none}.analysis-context .history-controls>.search-field{max-width:none}.result-toolbar{gap:8px}.view-mode{font-size:11px;padding:5px 7px}.analysis-sidebar .bar-row{grid-template-columns:70px 1fr 27px}}
+@media(max-width:760px){.ceo-brandbar{padding:13px 16px;gap:10px}.brand{gap:9px}.brand-icon{width:34px;height:34px;font-size:20px}.brand strong{font-size:22px}.brand span.brand-tagline{font-size:9px;letter-spacing:0}.system .btn{font-size:12px;padding:7px 9px}.rail nav{padding:0 10px;gap:0}.rail nav button{padding:11px 14px;font-size:13px}main{padding:18px 14px 40px}.workflow{gap:8px;margin:20px 0}.workflow li{padding:9px 7px;gap:5px;font-size:12px}.workflow li:not(:last-child)::after{width:9px;right:-9px}.step-mark{width:21px;height:21px;font-size:11px}.analysis-workspace{grid-template-columns:1fr}.analysis-sidebar{grid-template-columns:1fr 1fr}.analysis-sidebar .panel{padding:14px}.analysis-sidebar .panel:first-child{grid-column:1/-1}.inspection-history-list{max-height:150px}.analysis-sidebar .panel:last-child{grid-column:1/-1}.result-metrics{gap:7px;grid-template-columns:repeat(3,1fr)}.result-metric{padding:10px 12px}.result-metric strong{font-size:25px}.result-metric span{font-size:12px}.analysis-overview{padding:16px}.history-title-label h3{font-size:19px}.review-status{width:auto}.result-card{grid-template-columns:85px minmax(0,1fr)}.result-panel-header{padding:14px;flex-wrap:wrap}.result-status-filters{padding:14px;gap:5px}.status-filter{font-size:12px;padding:6px 8px}.result-panel-heading{margin-bottom:0;padding-bottom:0;border:0}.result-footer{padding:12px}.result-pagination .btn{padding:4px 7px}.result-footer>.btn{width:100%}.dash-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}.page-head{gap:10px}.review-grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}}
+@media(max-width:500px){.brand span.brand-tagline{max-width:185px;font-size:8px}.system .btn{font-size:11px}.brand strong{font-size:20px}.brand-icon{display:none}.workflow li{flex-direction:column;gap:4px;font-size:11px}.workflow .step-mark{width:22px;height:22px}.analysis-sidebar{grid-template-columns:1fr}.analysis-sidebar .panel{grid-column:1!important}.result-image-grid{grid-template-columns:1fr}.result-card{grid-template-columns:105px minmax(0,1fr);min-height:140px}.result-card-image .review-image{height:115px}.result-card-meta>strong{font-size:14px}.decision-line,.decision-line b{font-size:12px}.result-card-types{font-size:12px}.raw-toggle{font-size:12px}.record-media{padding:12px 43px;min-height:180px}.record-media .image-arrow{width:32px;height:48px;font-size:30px}.image-arrow.previous{left:5px}.image-arrow.next{right:5px}#record-dialog{padding:17px;width:96vw}.record-media .placeholder{min-height:140px!important}.review-choice-group{grid-template-columns:1fr 1fr}}
+
+</style>
+<style id="ceo-aoi-progress-correction">
+
+.workflow-block{margin:18px 0 20px}.workflow-block .workflow{margin:0 0 7px}.workflow-label{display:grid;gap:1px}.workflow-label>small{font-size:11px;font-weight:400;color:#7d8796;line-height:1.4}.workflow-scope{font-size:11px;color:#83909e;margin:0;padding-left:2px}
+.workflow li.running{color:#155e82;background:#edf6fb;border-color:#a6c9de}.workflow li.running .step-mark{background:#1c6b94;color:#fff;border-color:#1c6b94}.workflow li.skipped,.workflow li.unknown{color:#6f7d8d;background:#f4f6f8;border-color:#dfe5eb}.workflow li.skipped .step-mark,.workflow li.unknown .step-mark{color:#8794a1;background:#edf1f5}.workflow li.error{color:#a53343;background:#fff0f1;border-color:#e5bcc3}.workflow li.error .step-mark{background:#b23d4b;color:white;border-color:#b23d4b}
+.result-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.history-title{justify-content:flex-start}.history-title-label{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap}.history-title-label h3{flex:none;margin:0}.history-title-label>.btn{flex:none;white-space:nowrap}.history-title-label>.review-status{margin:0}
+@media(min-width:1100px){.analysis-overview>.history-title{grid-column:1/-1;grid-row:2;align-self:center}.analysis-overview>.model-profile{grid-column:1;grid-row:3;align-self:center}.analysis-overview>.result-metrics{grid-column:2;grid-row:3}.analysis-overview .history-title-label{gap:10px}}
+@media(max-width:760px){.result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.workflow-label>small{font-size:10px}.workflow-scope{font-size:10px}.history-title-label .review-status{width:auto}}
+@media(max-width:500px){.workflow-label>small{font-size:9px}.workflow li{padding:8px 4px}.history-title-label{gap:8px}}
+
+</style>
+</head>
+<body>
+<header class="rail ceo-header">
+  <div class="ceo-brandbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/></svg></span><div class="brand-copy"><strong>CEO-AOI</strong><span class="brand-tagline">Automated Visual Defect Detection System<small>AI 기반 반도체 패키지 외관검사</small></span></div></div>
+    <div class="system"><small id="workspace-status" role="status"></small><button class="btn" id="login-toggle">편집자 로그인</button></div>
+  </div>
+  <div class="ceo-navline"><nav id="rail-nav" aria-label="전체 메뉴"></nav></div>
+</header>
+<dialog id="login-dialog"><form id="login-form"><h2>편집자 로그인</h2><label for="editor-email">이메일</label><input type="email" id="editor-email" autocomplete="username" required><label for="editor-password">비밀번호</label><input type="password" id="editor-password" autocomplete="current-password" required><p id="login-error" role="alert"></p><div class="actions"><button type="submit" class="btn primary">로그인</button><button type="button" class="btn" onclick="this.closest('dialog').close()">닫기</button></div></form></dialog>
+<main>
+
+  <div id="view"></div>
+</main>
+<dialog id="product-dialog">
+  <form id="product-form">
+    <h2>제품 등록</h2>
+    <label for="product-name">제품명</label>
+    <input id="product-name" type="text" required maxlength="60" placeholder="예: 패키지 X120">
+    <label for="product-types">불량 유형</label>
+    <textarea id="product-types" rows="4" placeholder="한 줄에 한 유형"></textarea>
+    <p><small>기업 검사 기준에 맞춰 입력하세요. 등록 후 학습 탭에서 수정할 수 있습니다.</small></p>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn primary" type="submit">제품 추가</button>
+      <button class="btn" id="cancel-product" type="button">닫기</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-message delete-consequence">
+  <form id="delete-form">
+    <h2 id="delete-title">제품 삭제</h2>
+    <p id="delete-message"></p>
+    <p id="delete-consequence"><small>이 작업공간에서 제품과 검사 이력이 함께 삭제됩니다.</small></p>
+    <div class="actions">
+      <button class="btn" id="cancel-delete" type="button" autofocus>취소</button>
+      <button class="btn danger-solid" type="submit">삭제 확인</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="training-change-dialog" aria-labelledby="training-change-title" aria-describedby="training-change-message">
+  <form id="training-change-form">
+    <h2 id="training-change-title"></h2>
+    <p id="training-change-message"></p>
+    <div class="actions">
+      <button class="btn" id="cancel-training-change" type="button" autofocus>취소</button>
+      <button class="btn danger-solid" type="submit">삭제 확인</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="task-dialog" aria-labelledby="task-title" aria-describedby="task-message">
+<div aria-live="polite"><h2 id="task-title"></h2><p id="task-message"></p><p id="task-count"></p></div>
+<progress id="task-bar" aria-label="작업 진행률"></progress>
+<p id="task-clock" aria-live="off"></p>
+<form method="dialog" id="task-actions"><button class="btn primary">확인</button></form>
+</dialog>
+<dialog id="record-dialog" aria-labelledby="record-dialog-title">
+  <div class="row">
+    <h2 id="record-dialog-title"></h2>
+    <form method="dialog"><button class="btn" autofocus>닫기</button></form>
+  </div>
+  <div id="record-dialog-body"></div>
+</dialog>
+<script>
+window.INSPECTION_TEAM_CONFIG = {
+  url: "https://yasqjbsxpzyebifxahot.supabase.co",
+  publishableKey: "sb_publishable_ur2SYBcCGew6k_4CfV1xEg_Q51XCTzz",
+};
+
+</script>
+<script>
+/* GitHub Pages talks to Supabase for storage, editors and compute requests. */
+const cloud = (() => {
+  const config = window.INSPECTION_TEAM_CONFIG || {};
+  const client = config.url && config.publishableKey
+    ? import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm")
+      .then(({createClient}) => createClient(config.url, config.publishableKey))
+    : null;
+
+  async function db() {
+    if (!client) throw new Error("team-config.js에 Supabase Project URL과 Publishable key를 입력하세요.");
+    return client;
+  }
+
+  async function checked(request) {
+    const {data, error} = await request;
+    if (error) {
+      const fault = new Error(error.message);
+      if (error.code === "40001" || error.code === "23505") fault.status = 409;
+      throw fault;
+    }
+    return data;
+  }
+
+  const map = row => ({
+    data: [], trainingHistory: [], runs: [], ...row.data, id: row.id, revision: row.revision
+  });
+  const conflict = () => Object.assign(new Error("다른 팀원이 변경했습니다. 최신 상태를 확인한 뒤 다시 시도하세요."), {status: 409});
+  const table = c => c.from("inspection_team_products");
+  function decodePayload(product) {
+    const {revision, ...data} = product;
+    return data;
+  }
+
+  async function products(c, revisionsOnly=false) {
+    const result = [];
+    for (let start=0;; start += 500) {
+      const part = await checked(table(c).select(revisionsOnly ? "id,revision" : "id,revision,data")
+        .order("id").range(start,start+499));
+      result.push(...(revisionsOnly ? part : part.map(map)));
+      if (part.length<500) return result;
+    }
+  }
+
+  async function get(c, pid, revision) {
+    const row = await checked(table(c).select("id,revision,data").eq("id",pid).maybeSingle());
+    if (!row || row.revision !== revision) throw conflict();
+    return map(row);
+  }
+
+  async function save(c, product) {
+    const row = await checked(table(c).update({revision:product.revision+1, data:decodePayload(product)})
+      .eq("id",product.id).eq("revision",product.revision).select().maybeSingle());
+    if (!row) throw conflict();
+    return map(row);
+  }
+
+  async function isEditor(c) {
+    const {data:{session}} = await c.auth.getSession();
+    if (!session) return false;
+    return Boolean(await checked(c.from("inspection_team_members").select("user_id").eq("user_id",session.user.id).maybeSingle()));
+  }
+
+  async function authorize(c) {
+    if (!await isEditor(c)) throw new Error("등록된 팀 편집자 계정으로 로그인하세요.");
+  }
+
+  function imageFiles(form) {
+    const files = form.getAll("images");
+    if (!files.length || files.length>2500) throw new Error("한 번에 이미지 1~2500장을 선택하세요.");
+    if (files.some(file => file.size>20*1024**2) || files.reduce((n,file)=>n+file.size,0)>512*1024**2)
+      throw new Error("파일당 20MB, 전체 512MB 이내로 폴더를 나눠 주세요.");
+    return files;
+  }
+
+  async function transfer(bucket, items, uploaded) {
+    for (let i=0; i<items.length; i+=6) {
+      const results=await Promise.allSettled(items.slice(i,i+6).map(async ({key,file})=>{
+        await checked(bucket.upload(key,file,{contentType:file.type || "application/octet-stream"}));
+        uploaded.push(key);
+      }));
+      const failed=results.find(r=>r.status==="rejected");
+      if(failed) throw failed.reason;
+      imageCount(Math.min(i+6,items.length),items.length);
+    }
+  }
+
+  async function removeObjects(c, keys, bucketName="inspection-assets") {
+    const bucket=c.storage.from(bucketName);
+    for(let i=0;i<keys.length;i+=100) await bucket.remove(keys.slice(i,i+100));
+  }
+
+  async function registerFolder(c, product, form) {
+    const label=form.get("label");
+    const name=String(form.get("folder")||"").trim().slice(0,180);
+    if (!name || ![NORMAL,...product.types,"CSV로 자동 구분","불량(유형 미지정)"].includes(label)) throw new Error("정답 유형과 이미지 폴더를 선택하세요.");
+    const folder={id:crypto.randomUUID(),name,createdAt:new Date().toISOString()};
+    const used=new Set([...product.data,...product.trainingHistory.flatMap(row=>row.entries || [])]
+      .filter(entry=>entry.label===label).map(entry=>entry.digest));
+    const items=[], fresh=[], uploaded=[];
+    for (const file of imageFiles(form)) {
+      const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await file.arrayBuffer())),
+        x=>x.toString(16).padStart(2,"0")).join("");
+      if (used.has(digest)) continue;
+      used.add(digest);
+      const asset="training/"+product.id+"/"+folder.id+"/"+items.length;
+      items.push({key:asset,file});
+      fresh.push({asset,digest,label,folder,name:file.name.slice(0,180)});
+    }
+    if(!fresh.length) throw new Error("같은 유형에 등록된 이미지입니다.");
+    try {
+      await transfer(c.storage.from("inspection-assets"),items,uploaded);
+    } catch(error) {
+      await removeObjects(c,uploaded);
+      throw error;
+    }
+    // Keep bytes if the DB save response is lost after a successful commit.
+    const saved=await save(c,{...product,data:[...product.data,...fresh]});
+    return {product:saved,count:fresh.length};
+  }
+
+  async function queue(c, pid, revision, action, form) {
+    const files=action==="inspect"?imageFiles(form):[];
+    const id=await checked(c.rpc("inspection_begin",{pid,rev:revision,action,run_name:String(form?.get("name")||"").trim()}));
+    if(files.length) {
+      try {
+        await transfer(c.storage.from("inspection-assets"),files.map((file,i)=>({file,key:"incoming/"+id+"/"+i})),[]);
+        await checked(c.rpc("inspection_submit",{jid:id, filenames:files.map(file=>file.name.slice(0,180))}));
+      } catch(error) {
+        await c.rpc("inspection_cancel",{jid:id});
+        throw error;
+      }
+    }
+    return {id};
+  }
+
+  function newestVersion(product) {
+    return Math.max(product.lastModelVersion||0,product.model?.version||0,...product.runs.map(run=>run.version||0));
+  }
+
+  function cleanFields(values) {
+    const clean={};
+    if ("name" in values) {
+      clean.name=values.name.trim();
+      if(!clean.name || clean.name.length>60) throw new Error("제품명은 1~60자로 입력하세요.");
+    }
+    if ("types" in values) {
+      clean.types=values.types;
+      if(clean.types.length>100 || clean.types.some(t=>t.length>100)) throw new Error("불량 유형은 최대 100개, 이름은 100자 이내로 입력하세요.");
+    }
+    return clean;
+  }
+
+  function updateProductTypes(product, types, renames = []) {
+    const changes = new Map(renames);
+    for (const [previous, current] of changes) {
+      if (!product.types.includes(previous) || !types.includes(current)) {
+        throw new Error("기존 유형과 새 유형을 확인하세요.");
+      }
+    }
+    const aliases = new Map(Object.entries(product.typeAliases ?? {}));
+    for (const [previous, current] of aliases) {
+      aliases.set(previous, changes.get(current) ?? current);
+    }
+    for (const [previous, current] of changes) aliases.set(previous, current);
+    const typeAliases = Object.fromEntries([...aliases].filter(([previous, current]) =>
+      previous !== current && types.includes(current)));
+    if (!changes.size) return {...product, types, typeAliases};
+
+    const previousLabel = defectLabelFor(product);
+    function renameEntry(entry) {
+      const label = changes.get(previousLabel(entry.label));
+      return label === undefined ? entry : {...entry, label};
+    }
+    const data = product.data.map(renameEntry);
+    const trainingHistory = product.trainingHistory.map(row => ({
+      ...row, entries:(row.entries || []).map(renameEntry)
+    }));
+    return {...product, types, typeAliases, data, trainingHistory};
+  }
+
+  async function api(path,{method="GET",data,body}={}) {
+    const c=await db();
+    const url=new URL(path,"https://inspection.invalid");
+    const [resource,pid,segment,key,sub,index]=url.pathname.split("/").slice(2).map(decodeURIComponent);
+    if (path==="/health") return checked(c.rpc("inspection_compute"));
+    if (resource==="session") return {editor:await isEditor(c)};
+    if (resource==="login") {
+      const {error}=await c.auth.signInWithPassword(data);
+      if(error) throw new Error("이메일과 비밀번호를 확인하세요.");
+      if(!await isEditor(c)) {
+        await c.auth.signOut({scope:"local"});
+        throw new Error("이 계정은 팀 편집자로 등록되어 있지 않습니다.");
+      }
+      return {editor:true};
+    }
+    if(resource==="logout") return checked(c.auth.signOut({scope:"local"}));
+    if(resource==="revisions") return products(c,true);
+    if(resource==="jobs") {
+      const task=await checked(c.rpc("inspection_job",{jid:pid}));
+      if(!task) throw new Error("작업 이력을 찾을 수 없습니다.");
+      if(task.state==="done") {
+        const row=await checked(table(c).select("id,revision,data").eq("id",task.result.productId).single());
+        const product=map(row);
+        task.result=task.result.runId?{...task.result,product}:product;
+      }
+      return task;
+    }
+    if(resource!=="products") throw new Error("지원하지 않는 요청입니다.");
+    if(method==="GET") return products(c);
+    const revision=data?.revision ?? Number(url.searchParams.get("revision"));
+    if(method==="POST" && ["train","inspect"].includes(segment)) return queue(c,pid,revision,segment,body);
+    await authorize(c);
+    if(!pid) {
+      const clean=cleanFields(data);
+      const id=crypto.randomUUID();
+      const row=await checked(table(c).insert({id,data:{id,...clean,data:[],trainingHistory:[],runs:[],model:null}}).select().single());
+      return map(row);
+    }
+    const p=await get(c,pid,revision);
+    if (!segment && method==="PATCH") {
+      const fields = cleanFields(data);
+      const updated = fields.types ? updateProductTypes(p, fields.types, data.typeRenames) : p;
+      return save(c,{...updated,...fields});
+    }
+    if (!segment && method==="DELETE") {
+      const removed=await checked(table(c).delete().eq("id",pid).eq("revision",revision).select("id").maybeSingle());
+      if(!removed) throw conflict();
+      const inputKeys=[...p.data,...p.trainingHistory.flatMap(row=>row.entries||[])].map(e=>e.asset);
+      const modelKeys=[p.model?.asset,...p.trainingHistory.map(row=>row.model?.asset)];
+      const previewKeys=p.runs.flatMap(run=>run.records.map(rec=>rec.preview));
+      await removeObjects(c,[...new Set([...inputKeys,...modelKeys].filter(Boolean))]);
+      await removeObjects(c,previewKeys.filter(Boolean),"inspection-previews");
+      return {deleted:pid};
+    }
+    if(segment==="folders" && method==="POST") return registerFolder(c,p,body);
+    if(segment==="folders" && method==="DELETE") {
+      const items=p.data.filter(entry=>entry.folder?.id===key);
+      const saved=await save(c,{...p,data:p.data.filter(entry=>entry.folder?.id!==key)});
+      await removeObjects(c,items.map(entry=>entry.asset).filter(Boolean));
+      return saved;
+    }
+    if(segment==="models" && method==="DELETE") {
+      const target=Number(key);
+      const available=(p.trainingHistory || []).filter(row=>row?.model)
+        .sort((a,b)=>Number(a.model.version)-Number(b.model.version));
+      const pos=available.findIndex(row=>Number(row.model.version)===target);
+      const currentMatches=Number(p.model?.version)===target;
+      if(!Number.isFinite(target) || pos<0 && !currentMatches) throw new Error("해당 모델 버전이 없습니다.");
+      const history=available.filter(row=>Number(row.model.version)<target);
+      const removed=available.filter(row=>Number(row.model.version)>=target);
+      if(p.model && Number(p.model.version)>=target && !removed.some(row=>row.model.asset===p.model.asset))
+        removed.push({model:p.model,entries:[]});
+      const saved=await save(c,{...p,trainingHistory:history,model:history.at(-1)?.model||null,
+        requiresRetraining:false,lastModelVersion:newestVersion(p)});
+      const retained=new Set([...(saved.data||[]).map(entry=>entry.asset), saved.model?.asset,
+        ...history.flatMap(row=>[row.model?.asset,...(row.entries||[]).map(entry=>entry.asset)])].filter(Boolean));
+      const keys=[...new Set(removed.flatMap(row=>[row.model?.asset,...(row.entries||[]).map(e=>e.asset)]).filter(Boolean))]
+        .filter(asset=>!retained.has(asset));
+      await removeObjects(c,keys);
+      return saved;
+    }
+    const run=p.runs.find(item=>item.id===key);
+    if(!run) throw new Error("검사 이력을 찾을 수 없습니다.");
+    if(!sub && method==="PATCH") {
+      run.name=data.name.trim().slice(0,80);
+      if(!run.name) throw new Error("검사 이름을 입력하세요.");
+    } else if (sub==="records" && method==="PUT") {
+      const rec=run.records[Number(index)];
+      const allowedTypes=run.types?.length ? run.types : p.types;
+      if(rec?.status!==REVIEW || ![NORMAL,DEFECT].includes(data.status)
+        || !Array.isArray(data.types) || data.status===DEFECT && (!data.types.length || data.types.some(t=>!allowedTypes.includes(t))))
+        throw new Error("최종 판정과 불량 유형을 확인하세요.");
+      rec.final={status:data.status,types:data.status===DEFECT?[...new Set(data.types)]:[],reviewedAt:new Date().toISOString()};
+    } else throw new Error("지원하지 않는 요청입니다.");
+    return save(c,p);
+  }
+  function preview(record) {
+    return record.preview && config.url
+      ? config.url.replace(/\/$/,"")+"/storage/v1/object/public/inspection-previews/"+record.preview.split("/").map(encodeURIComponent).join("/")
+      : "";
+  }
+
+  async function token() {
+    const c = await db();
+    const {data:{session},error} = await c.auth.getSession();
+    if(error) throw error;
+    return session?.access_token || "";
+  }
+  return {api,preview,token};
+})();
+
+</script>
+<script>window.INSPECTION_RUNPOD_CONFIG = {baseUrl:""};</script>
+<script>
+/* Supabase remains the team store; only GPU requests go to the configured RunPod. */
+(function(root,create){
+  if(typeof module==='object'&&module.exports)module.exports=create;
+  else root.runpod=create({cloud:cloud,team:root.INSPECTION_TEAM_CONFIG||{},config:root.INSPECTION_RUNPOD_CONFIG||{},fetch:root.fetch.bind(root),document:root.document,});
+})(globalThis,function createRunPod(options){
+ 'use strict';
+ const ENGINE='dino-7b-convnextv2-large-recheck-v2',jobServers=new Map();
+ let base=options.config?.baseUrl||'',cached=null,cachedAt=0;
+ function normalize(value){
+  const url=new URL(String(value).trim());
+  const local=['localhost','127.0.0.1'].includes(url.hostname);
+  if(!(url.protocol==='https:'&&/^[a-z0-9]+-\d+\.proxy\.runpod\.net$/i.test(url.hostname))&&!(local&&['http:','https:'].includes(url.protocol)))throw new Error('RunPod의 HTTPS HTTP Service 주소를 입력하세요. 개발용 localhost도 사용할 수 있습니다.');
+  if(url.username||url.password||url.search||url.hash||!['','/'].includes(url.pathname))throw new Error('서버 주소에 계정 정보·쿼리·경로를 넣지 마세요.');
+  return url.origin;
+ }
+ function setBase(value){base=value?normalize(value):'';cached=null;cachedAt=0;return base;}
+ try{if(base)base=normalize(base);}catch{base='';}
+ function fail(message,status){const error=new Error(message);error.status=status;return error;}
+ async function fetchJSON(url,init={},timeout=15000){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+  let response;
+  try{response=await options.fetch(url,{...init,signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});}catch(error){throw fail(error.name==='AbortError'?'서버 응답 시간이 초과됐습니다. RunPod 상태와 로그를 확인하세요.':'RunPod 연결에 실패했습니다. HTTPS 주소·8000 포트·서버 실행·CORS를 확인하세요. HTML은 GitHub Pages 또는 localhost 서버에서 여세요.',0);}finally{clearTimeout(timer);}
+  let data;try{data=await response.json();}catch{throw fail('RunPod가 JSON 대신 다른 응답을 반환했습니다. 서버 주소와 실행 상태를 확인하세요.',response.status);}
+  if(!response.ok)throw fail(typeof data.detail==='string'?data.detail:'서버 요청을 처리하지 못했습니다 ('+response.status+').',response.status);
+  return data;
+ }
+ async function health(force=false,target=base){
+  if(!target)return {compute:false,engine:ENGINE,message:'RunPod 서버 연결에서 주소를 설정하세요.'};
+  if(!force&&target===base&&cached&&Date.now()-cachedAt<3000)return cached;
+  const result=await fetchJSON(normalize(target)+'/health',{},10000);
+  const expected=new URL(options.team.url).hostname;
+  if(result.service!=='ceo-runpod-v2'||result.supabaseHost!==expected)throw fail('현재 웹과 같은 Supabase 프로젝트를 사용하는 검사 서버가 아닙니다.',400);
+  if(result.engine!==ENGINE || result.models?.primary!=='facebook/dinov3-vit7b16-pretrain-lvd1689m' || result.models?.types!=='convnextv2_large.fcmae_ft_in22k_in1k')throw fail('선정한 DINOv3-7B + ConvNeXt V2 Large 서버가 아닙니다.',400);
+  if(target===base){cached=result;cachedAt=Date.now();}
+  return result;
+ }
+ async function remote(path,init={},target=base){
+  if(!target)throw fail('먼저 RunPod 서버 연결에서 주소를 설정하세요.',503);
+  await health(false,target);
+  const token=await options.cloud.token();if(!token)throw fail('편집자로 먼저 로그인하세요.',401);
+  return fetchJSON(target+path,{...init,headers:{...(init.headers||{}),Authorization:'Bearer '+token}},init.body instanceof FormData?90000:15000);
+ }
+ async function api(path,request={}){
+  const method=request.method||'GET';
+  if(path==='/health')return health().catch(error=>({compute:false,engine:ENGINE,message:error.message}));
+  const job=path.match(/^\/api\/jobs\/(rp_[a-f0-9]+)$/);
+  if(job)return remote('/v1/jobs/'+job[1],{},jobServers.get(job[1])||base);
+  const url=new URL(path,'https://inspection.invalid');
+  const product=url.pathname.match(/^\/api\/products\/([^/]+)\/(train|inspect)$/);
+  if(product&&method==='POST'){
+   const ready=await health();if(!ready.compute)throw fail(ready.message||'GPU 모델을 준비하고 있습니다.',503);
+   const id=encodeURIComponent(decodeURIComponent(product[1])),action=product[2];let init;
+   if(action==='train'){
+    const csv=request.manifest||options.document?.getElementById('runpod-label-csv')?.files?.[0];
+    if(csv){if(csv.size>2*1024**2)throw fail('정답 CSV는 2MB 이하로 선택하세요.',413);const form=new FormData();form.append('revision',String(request.data.revision));form.append('manifest',csv,csv.name);init={method:'POST',body:form};}
+    else init={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request.data)};
+   }else{
+    const files=request.body.getAll('images');
+    if(!files.length||files.length>2500||files.some(f=>f.size>20*1024**2)||files.reduce((n,f)=>n+f.size,0)>64*1024**2)throw fail('검사는 파일당 20MB, 전체 64MB, 1~2500장 이내로 나누어 실행하세요.',413);
+    init={method:'POST',body:request.body};
+   }
+   init.headers={...(init.headers||{}),'X-Idempotency-Key':globalThis.crypto?.randomUUID?.()||'request_'+Date.now()+'_'+Math.random().toString(36).slice(2)};
+   const result=await remote('/v1/products/'+id+'/'+action+(action==='inspect'?'?revision='+encodeURIComponent(url.searchParams.get('revision')):''),init);
+   jobServers.set(result.id,base);return result;
+  }
+  return options.cloud.api(path,request);
+ }
+ function install(){
+  const document=options.document;if(!document||document.getElementById('runpod-settings'))return;
+  const style=document.createElement('style');style.textContent='.runpod-settings{width:min(620px,94vw);max-width:620px}.runpod-settings p{font-size:13px}.runpod-settings input{width:100%;padding:10px;border:1px solid #cbd8e3;border-radius:7px;font:inherit}.runpod-settings output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:12px 0;padding:10px;background:#eef5fa;border-radius:7px}.runpod-settings .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}';document.head.append(style);
+  const dialog=document.createElement('dialog');dialog.id='runpod-settings';dialog.className='runpod-settings';
+  dialog.innerHTML='<form id="runpod-settings-form"><h2>RunPod 서버 연결</h2><p>DINOv3-7B → ConvNeXt V2 Large</p><label for="runpod-url">HTTP Service 주소</label><input id="runpod-url" type="url" placeholder="https://POD_ID-8000.proxy.runpod.net" autocomplete="off"><p>기존 Supabase 로그인으로 작업 권한을 확인합니다. 서버 비밀 키와 HF 토큰은 이 화면에 입력하지 않습니다.</p><p>주소 적용은 현재 열린 화면에서 유지됩니다. 새로고침 후에도 쓰려면 index.html의 INSPECTION_RUNPOD_CONFIG.baseUrl에 서버 주소를 설정하세요.</p><output id="runpod-state" aria-live="polite"></output><div class="actions"><button type="submit" class="btn primary">주소 적용</button><button type="button" id="runpod-test" class="btn">연결 확인</button><button type="button" id="runpod-close" class="btn">닫기</button></div></form>';
+  document.body.append(dialog);const input=document.getElementById('runpod-url'),output=document.getElementById('runpod-state'),form=document.getElementById('runpod-settings-form');
+  const control=document.createElement('button');control.type='button';control.className='btn';control.textContent='RunPod 서버 연결';control.id='runpod-connect';
+  (document.querySelector('.rail .system')||document.querySelector('main')||document.body).append(control);
+  control.onclick=()=>{if(typeof busy!=='undefined'&&busy)return;input.value=base;output.textContent=base?'현재 적용된 주소가 있습니다. 연결 확인을 누르세요.':'RunPod에서 제공하는 HTTPS 주소를 입력하세요.';dialog.showModal();};
+  form.onsubmit=event=>{event.preventDefault();try{setBase(input.value);output.textContent='주소를 적용했습니다. 연결 확인으로 GPU 모델 준비 상태를 확인하세요.';document.dispatchEvent(new CustomEvent('runpod:changed'));}catch(error){output.textContent=error.message;}};
+  document.getElementById('runpod-test').onclick=async()=>{output.textContent='서버 연결 확인 중…';try{const candidate=normalize(input.value),result=await health(true,candidate);setBase(candidate);output.textContent=(result.compute?'GPU 준비 완료':'서버 연결됨 · 모델 준비 중 또는 설정 확인 필요')+'\n'+result.message+'\n모델: DINOv3-7B → ConvNeXt V2 Large'+(result.gpu?'\nGPU: '+result.gpu:'');document.dispatchEvent(new CustomEvent('runpod:changed'));}catch(error){output.textContent=error.message;}};
+  document.getElementById('runpod-close').onclick=()=>dialog.close();
+ }
+ if(options.document){if(options.document.readyState==='loading')options.document.addEventListener('DOMContentLoaded',install);else install();}
+ return {api,health,setBase,getBase:()=>base,normalize};
+});
+
+</script>
+<script>
+"use strict";
+
+const NORMAL = "정상";
+const DEFECT = "불량";
+const REVIEW = "검토 대기";
+const CHECK_NORMAL = "정상 재검사 불일치";
+const CHECK_TYPE = "불량 유형 미확정";
+const REVIEW_REASONS = [CHECK_NORMAL, CHECK_TYPE];
+const TABS = ["학습", "검사", "관리자 검토", "결과 분석"];
+const byId = id => document.getElementById(id);
+const app = byId("view");
+let products = [];
+let currentId = null;
+let currentTab = "학습";
+let selectedRun = null;
+let productQuery = "";
+let historyQuery = "";
+let deleteTarget = null;
+let pendingTrainingChange = null;
+let busy = false;
+let formDirty = false;
+let refreshing = false;
+
+function element(tag, text, options = {}) {
+  const item = document.createElement(tag);
+  if (text !== undefined) item.textContent = text;
+  for (const [key, value] of Object.entries(options)) item.setAttribute(key, value);
+  return item;
+}
+
+function button(label, action, primary = false) {
+  const item = element("button", label, {type:"button", class:primary ? "btn primary" : "btn"});
+  if (action) item.addEventListener("click", action);
+  else item.disabled = true;
+  return item;
+}
+
+function panel(title) {
+  const section = element("section", undefined, {class:"panel"});
+  section.append(element("h2", title));
+  return section;
+}
+
+function container(className, ...children) {
+  const div = element("div", undefined, {class:className});
+  div.append(...children);
+  return div;
+}
+
+let taskTimer;
+function taskStatus(state,title,message) {
+  const dialog = byId("task-dialog");
+  const running = state === "running";
+  const startClock = running && (!dialog.open || dialog.dataset.state !== "running");
+  dialog.dataset.state = state;
+  dialog.oncancel = event => { if (dialog.dataset.state === "running") event.preventDefault(); };
+  byId("task-title").textContent = title;
+  byId("task-message").textContent = message;
+  byId("task-count").textContent = "";
+  const bar = byId("task-bar");
+  bar.hidden = !running;
+  bar.removeAttribute("value");
+  byId("task-actions").hidden = running;
+  byId("task-clock").hidden = !running;
+  if (startClock) {
+    const start = Date.now();
+    const tick = () => {
+      const seconds = Math.floor((Date.now()-start)/1000);
+      byId("task-clock").textContent = "경과 시간 " + Math.floor(seconds/60) + "분 " + seconds%60 + "초";
+    };
+    clearInterval(taskTimer);
+    tick();
+    taskTimer = setInterval(tick,1000);
+  }
+  if (!running) clearInterval(taskTimer);
+  if (!dialog.open) dialog.showModal();
+  if (!running) byId("task-actions").querySelector("button").focus({preventScroll:true});
+}
+
+function imageCount(done,total) {
+  byId("task-bar").max = total;
+  byId("task-bar").value = done;
+  byId("task-count").textContent = done + " / " + total + " 처리";
+}
+
+function supportedImage(file) {
+  return /\.(png|jpe?g|webp|bmp)$/i.test(file.name)
+    || /^image\/(png|jpeg|webp|bmp)$/i.test(file.type);
+}
+
+function imagePicker(id, {folderOnly = false, disabled = false} = {}) {
+  const files = element("input", undefined, {
+    id:id + "-files", type:"file", accept:"image/png,image/jpeg,image/webp,image/bmp,.png,.jpg,.jpeg,.webp,.bmp", multiple:"",
+  });
+  files.disabled = disabled;
+  const fields = container("image-choices");
+  if (!folderOnly) fields.append(container("", element("label", "이미지 파일 선택", {for:files.id}), files));
+  const folder = "webkitdirectory" in files
+    ? element("input", undefined, {id:id + "-folder", type:"file", webkitdirectory:"", multiple:""})
+    : null;
+  const status = element("p", undefined, {class:"image-selection", role:"status", hidden:""});
+  if (folder) {
+    folder.disabled = disabled;
+    fields.append(container("", element("label", "이미지 폴더 선택", {for:folder.id}), folder));
+  }
+  else if (folderOnly) fields.append(element("p", "폴더 선택을 지원하는 브라우저에서 열어 주세요."));
+
+  function selection() {
+    return [...(folder?.files.length ? folder.files : files.files)];
+  }
+
+  function update() {
+    const all = selection();
+    const images = all.filter(supportedImage).length;
+    const skipped = all.length - images;
+    status.hidden = !all.length;
+    status.textContent = "이미지 " + images + "장 선택" + (skipped ? " · 지원하지 않는 파일 " + skipped + "개 제외" : "");
+  }
+
+  files.onchange = () => {
+    if (folder) folder.value = "";
+    update();
+  };
+  if (folder) folder.onchange = () => {
+    files.value = "";
+    update();
+  };
+
+  return {fields, status, images() {
+    const all = selection();
+    if (!all.length) throw new Error(folderOnly ? "학습 이미지 폴더를 선택하세요." : "이미지 파일이나 폴더를 선택하세요.");
+    const images = all.filter(supportedImage);
+    if (!images.length) throw new Error("선택한 항목에 PNG, JPG, WEBP, BMP 이미지가 없습니다.");
+    return images;
+  }};
+}
+
+function searchInput(id, label, hint, value = "") {
+  const input = element("input", undefined, {id, type:"search", placeholder:hint});
+  input.value = value;
+  return {input, field:container("search-field", element("label", label, {for:id}), input)};
+}
+
+function matchesQuery(query, ...values) {
+  const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const text = values.join(" ").toLocaleLowerCase();
+  return words.every(word => text.includes(word));
+}
+
+function selectInput(id, options, value) {
+  const select = element("select", undefined, {id});
+  for (const choice of options) {
+    const label = typeof choice === "string" ? choice : choice.label;
+    const key = typeof choice === "string" ? choice : choice.value;
+    select.add(new Option(label, key));
+  }
+  if (value) select.value = value;
+  return select;
+}
+
+const api = (path, options) => runpod.api(path, options);
+
+function productPath(product, suffix = "") {
+  return "/api/products/" + encodeURIComponent(product.id) + suffix;
+}
+
+function applyProduct(snapshot) {
+  const index = products.findIndex(item => item.id === snapshot.id);
+  if (index === -1) products.push(snapshot);
+  else products[index] = snapshot;
+}
+
+async function saveProduct(product, changes) {
+  applyProduct(await api(productPath(product), {method:"PATCH",data:{revision:product.revision,...changes}}));
+}
+
+function hasNewRevisions(rows) {
+  const current = new Map(products.map(product => [product.id,product.revision]));
+  return rows.length !== products.length || rows.some(row => current.get(row.id) !== row.revision);
+}
+
+function canRefresh() {
+  return !busy && !formDirty && !document.querySelector("dialog[open]");
+}
+
+function refreshButton() {
+  return button("새로고침", () => syncWorkspace(true));
+}
+
+function productHeading(product) {
+  const title = element("h1",product.name);
+  const summary = element("p",product.types.length ? product.types.join(" · ") : "불량 유형을 등록하세요.");
+  const form = element("form",undefined,{hidden:""});
+  const name = element("input",undefined,{id:"team-product-name",type:"text",required:"",maxlength:"60"});
+  name.value = product.name;
+  const edit = permittedButton("제품명 변경",() => {
+    form.hidden = false;
+    formDirty = true;
+    name.focus();
+    name.select();
+  });
+  const cancel = button("취소",() => {
+    form.hidden = true;
+    formDirty = false;
+    name.value = product.name;
+    edit.focus();
+  });
+  const save = element("button","저장",{type:"submit",class:"btn primary"});
+  form.append(element("label","제품명",{for:name.id}),name,container("actions",save,cancel));
+  form.onsubmit = event => {
+    event.preventDefault();
+    perform(async () => {
+      const newName = name.value.trim();
+      if (!newName) throw new Error("제품명을 입력하세요.");
+      if (products.some(item => item.id !== product.id && item.name === newName)) {
+        throw new Error("이미 등록된 제품명입니다.");
+      }
+      await saveProduct(product,{name:newName});
+    },"제품명을 저장했습니다.","제품명 저장");
+  };
+  return container("",container("actions",title,edit),summary,form);
+}
+
+async function perform(work, success, action) {
+  if (busy) return;
+  busy = true;
+  app.inert = true;
+  taskStatus("running",action + " 진행 중","공동 작업공간에 요청하는 중입니다.");
+  try {
+    const detail = await work();
+    render();
+    taskStatus("done",action + " 완료",detail || success);
+  } catch (error) {
+    if (error?.status === 409) {
+      try {
+        products = await api("/api/products");
+        render();
+      } catch {}
+    }
+    taskStatus("error",action + " 오류",error?.message || "공동 작업공간 또는 작업기 연결을 확인하세요.");
+  } finally {
+    app.inert = false;
+    busy = false;
+  }
+}
+
+function parseTypes(value) {
+  const types = [...new Set(value.split(/[\n,]/).map(type => type.trim()).filter(Boolean))];
+  if (types.some(type => [NORMAL, DEFECT, REVIEW].includes(type))) {
+    throw new Error("‘정상’, ‘불량’, ‘검토 대기’는 판정 상태입니다. 구체적인 불량 이름을 입력하세요.");
+  }
+  return types;
+}
+
+function enterProduct(product) {
+  page = "학습";
+  currentId = product.id;
+  currentTab = "학습";
+  selectedRun = null;
+  historyQuery = "";
+  render();
+}
+
+function render() {
+  formDirty = false;
+  app.replaceChildren();
+  if(TABS.includes(page)) page=currentTab;
+  shell();
+  if(page==="대시보드") return dashboard();
+  if(page==="제품 관리") return renderHome();
+  const product = products.find(item => item.id === currentId) || sortedProducts()[0];
+  if(product){currentId=product.id;renderProduct(product);}
+  else {
+    const empty=panel(currentTab);
+    empty.append(element("p","등록된 제품이 없습니다. 제품 관리에서 제품을 등록하면 이 화면에 표시됩니다."),button("제품 관리",()=>openPage("제품 관리")));
+    app.append(empty);
+  }
+  if(!editor || !connected) app.querySelectorAll("#types input,#training-label,#training-folder,#review-decision,.checks input,#team-product-name,#run-name").forEach(el=>el.disabled=true);
+
+}
+
+function renderHome() {
+  const heading = container("",
+    element("h1", "제품별 검사"),
+    element("p", "제품을 선택해 학습 데이터를 등록하고 검사하세요."));
+  app.append(container("page-head", heading,
+    container("actions",refreshButton(),permittedButton("제품 등록", () => byId("product-dialog").showModal(), true))));
+  const search = searchInput("product-search", "제품명 검색", "예: 제품 C", productQuery);
+  const list = container("products");
+  const empty = element("p");
+  function fillProducts() {
+    const matches = sortedProducts().filter(product => matchesQuery(productQuery, product.name));
+    list.replaceChildren();
+    for (const product of matches) {
+      const open = button(product.name, () => enterProduct(product));
+      open.className = "product-open";
+      const remove = permittedButton("삭제", () => {
+        deleteTarget = product;
+        byId("delete-message").textContent = "정말로 ‘" + product.name + "’ 제품을 삭제하시겠습니까?";
+        byId("delete-dialog").showModal();
+      });
+      remove.classList.add("danger", "product-delete");
+      remove.setAttribute("aria-label", product.name + " 삭제");
+      list.append(container("product-row", open, remove));
+    }
+    empty.hidden = matches.length > 0;
+    empty.textContent = products.length ? "검색 결과가 없습니다." : "등록된 제품이 없습니다.";
+  }
+  search.input.oninput = () => {
+    productQuery = search.input.value;
+    fillProducts();
+  };
+  app.append(search.field, list, empty);
+  fillProducts();
+}
+
+function renderProduct(product) {
+  const model = product.model;
+  const back = button("제품 목록", () => openPage("제품 관리"));
+  const heading = productHeading(product);
+  heading.classList.add("workspace-product-heading");
+  const modelState = element("span", product.requiresRetraining ? "재학습 필요"
+    : model ? (usableModel(product) ? "모델 v" : "이전 모델 v") + model.version : "학습 전", {class:"pill"});
+  app.append(container("workspace-context",container("workspace-product-select",element("span","제품"),chooseProduct()),
+    heading,container("tools workspace-tools",modelState,back,refreshButton())));
+  const renderTab = {
+    "학습":() => renderTraining(product),
+    "검사":() => renderInspection(product),
+    "관리자 검토":() => renderReview(product),
+    "결과 분석":() => renderAnalysis(product)
+  };
+  renderWorkflow(product);
+  renderTab[currentTab]();
+}
+
+function usableModel(product) {
+  return Boolean(product.model?.asset) && (product.model.engine || "dino-b-convnextv2-b-v1") === activeEngine && !product.requiresRetraining;
+}
+
+function uploadForm(files, fields = {}) {
+  const form = new FormData();
+  for (const [key,value] of Object.entries(fields)) form.append(key,value);
+  for (const file of files) form.append("images",file,file.name);
+  return form;
+}
+
+async function waitForJob(job, label) {
+  const started = Date.now();
+  let failures = 0;
+  for (;;) {
+    if(Date.now()-started>45*60*1000) throw new Error("웹 대기 시간이 지났습니다. 서버 작업은 계속될 수 있습니다. 새로 요청하기 전에 학습·검사 이력과 서버 로그를 확인하세요. 작업 ID: "+job.id);
+    await new Promise(resolve => setTimeout(resolve,1000));
+    let state;
+    try {state=await api("/api/jobs/" + encodeURIComponent(job.id));failures=0;}
+    catch(error) {
+      if([0,502,503,504].includes(error.status) && ++failures<=4) continue;
+      throw new Error(error.message+" · 서버에서 계속 실행 중일 수 있습니다. 이력 확인 후 다시 요청하세요. 작업 ID: "+job.id);
+    }
+    if (state.state === "done") return state.result;
+    if (state.state === "error") throw new Error(state.message);
+    byId("task-message").textContent = state.message || label + " 진행 중";
+    if (state.total) imageCount(state.done,state.total);
+  }
+}
+
+async function addTrainingFolder(product, files, label) {
+  const folder = files[0].webkitRelativePath.split("/")[0];
+  const body = uploadForm(files,{label,folder});
+  const result = await api(productPath(product,"/folders?revision=" + product.revision), {method:"POST",body});
+  applyProduct(result.product);
+  return label + " · " + result.count + "장을 학습 대기에 추가했습니다.";
+}
+
+async function commitTraining(product) {
+  const job = await api(productPath(product,"/train"), {method:"POST",data:{revision:product.revision}});
+  const result = await waitForJob(job,"학습");
+  applyProduct(result);
+  return product.name + " · v" + result.model.version + " · " + result.model.trainingCount + "장 학습 완료";
+}
+
+async function rollbackTraining(product, model) {
+  applyProduct(await api(productPath(product,"/models/" + model.version + "?revision=" + product.revision),
+    {method:"DELETE"}));
+}
+
+function trainingHistoryRows(product) {
+  const rows = (product.trainingHistory || []).filter(row => row?.model).map(row => ({
+    ...row, entries:Array.isArray(row.entries) ? row.entries : []
+  }));
+  if (product.model && !rows.some(row => Number(row.model.version) === Number(product.model.version))) {
+    rows.push({model:product.model, entries:[], legacy:true});
+  }
+  return rows.sort((a,b) => Number(a.model.version) - Number(b.model.version));
+}
+
+function renderTrainingHistory(product) {
+  const section = panel("학습 이력");
+  const history = trainingHistoryRows(product);
+  if (!history.length) {
+    section.append(element("p", "학습이 완료되면 버전과 사용한 이미지 수가 표시됩니다."));
+    return section;
+  }
+  const rows = history.map(({model, entries, legacy}, i) => {
+    const remove = permittedButton("삭제", () => {
+      const restored = history.slice(0,i).at(-1)?.model;
+      const versions = history.slice(i).map(row => "v" + row.model.version).join(", ");
+      confirmTrainingChange("학습 이력 삭제",
+        versions + "의 학습 이력과 모델을 삭제하시겠습니까? 선택한 버전 이후 학습도 함께 삭제됩니다. " +
+        (restored ? "검사에는 v" + restored.version + "을 적용합니다. " : "이 제품은 학습 전 상태로 돌아갑니다. ") +
+        "기존 검사 결과는 유지됩니다.",
+        () => rollbackTraining(product, model), "학습 이력을 삭제했습니다.");
+    });
+    remove.classList.add("danger");
+    remove.setAttribute("aria-label", "학습 모델 v" + model.version + " 삭제");
+    const date = model.createdAt && Number.isFinite(new Date(model.createdAt).getTime())
+      ? new Date(model.createdAt).toLocaleString("ko-KR") : "기록 없음";
+    const folders = [...new Set(entries.map(entry => entry.folder?.name).filter(Boolean))].join(", ");
+    return ["v" + model.version + (Number(product.model?.version) === Number(model.version) ? " · 사용 중" : ""),
+      date, legacy ? "기록 없음" : entries.length + "장",
+      Number.isFinite(model.trainingCount) ? model.trainingCount + "장" : "기록 없음",
+      folders || (legacy ? "상세 학습 이력 없음" : "—"), remove];
+  }).reverse();
+  section.append(table(["버전", "학습 완료", "이번 등록", "누적 학습", "폴더", "관리"], rows));
+  return section;
+}
+
+function renderTypeSettings(product) {
+  const setup = panel("불량 유형 설정");
+  const list = container("defect-type-list");
+  list.id = "types";
+  const rows = new Map();
+
+  function addType(name = "") {
+    const input = element("input", undefined, {
+      type:"text", maxlength:"100", "aria-label":"불량 유형명", placeholder:"새 불량 유형명"
+    });
+    input.value = name;
+    const remove = permittedButton("삭제", () => {
+      rows.delete(input);
+      row.remove();
+      formDirty = true;
+    });
+    const row = container("defect-type-row", input, remove);
+    rows.set(input, name);
+    list.append(row);
+    return input;
+  }
+
+  for (const name of product.types) addType(name);
+  const add = permittedButton("유형 추가", () => {
+    formDirty = true;
+    addType().focus();
+  });
+  const save = permittedButton("유형 저장", () => perform(async () => {
+    const types = [], typeRenames = [];
+    for (const [input, previous] of rows) {
+      const name = input.value.trim();
+      if (!name && previous) throw new Error("유형명을 입력하거나 삭제 버튼을 사용하세요.");
+      if (!name) continue;
+      if ([NORMAL, DEFECT, REVIEW].includes(name)) throw new Error("구체적인 불량 유형명을 입력하세요.");
+      if (types.includes(name)) throw new Error("중복된 불량 유형명입니다.");
+      types.push(name);
+      if (previous && previous !== name) typeRenames.push([previous,name]);
+    }
+    await saveProduct(product,{types,typeRenames});
+  }, "제품의 불량 유형을 저장했습니다.","유형 저장"), true);
+  setup.append(element("p", "기존 유형명을 바꿔 저장하면 대시보드와 검사 이력에 반영됩니다."),
+    list, container("actions", add, save));
+  return setup;
+}
+
+function renderTraining(product) {
+  const entries = product.data || [];
+  const setup = renderTypeSettings(product);
+
+  const data = panel("학습 이미지 등록");
+  const label = selectInput("training-label", [NORMAL, ...product.types, "CSV로 자동 구분", "불량(유형 미지정)"]);
+  const picker = imagePicker("training", {folderOnly:true});
+  data.append(element("p", "유형별 폴더는 정답 유형을 선택하세요. 정상·불량 통합 폴더는 CSV로 자동 구분을 선택하고, 학습 실행 전에 정답 CSV를 선택하세요."),
+    element("label", "정답 유형", {for:"training-label"}), label, picker.fields, picker.status,
+    container("actions", permittedButton("학습 데이터에 추가", () => perform(
+      () => addTrainingFolder(product,picker.images(),label.value),
+      "학습 이미지가 공동 저장소에 등록됐습니다.","학습 폴더 등록"))));
+  const distribution = [NORMAL, ...product.types, "CSV로 자동 구분", "불량(유형 미지정)"].map(type => [
+    type, entries.filter(item => item.label === type).length + "장"
+  ]);
+  data.append(table(["정답 유형","학습 대기 이미지"], distribution));
+
+  const train = panel("모델 학습");
+  const manifestInput = element("input", undefined, {type:"file", id:"runpod-label-csv", accept:".csv,text/csv"});
+  manifestInput.onchange=()=>{formDirty=Boolean(manifestInput.files.length);};
+  train.append(element("label", "정답·분할 CSV (통합 폴더 사용 시 필수)", {for:"runpod-label-csv"}), manifestInput,
+    element("p", "DINOv3-7B + ConvNeXt V2 Large의 특징 추출부는 고정하고 판정층을 학습합니다. 정상·불량 정답만으로 불량 유형을 자동으로 알아내지는 못합니다. 유형별 정답이 필요합니다."),
+    element("p", "CSV: filename, defective, 활성 유형의 열, split(train/val/test). 유형 열은 EdgeCornerBroken(파손), EdgeCornerBrokenMinor(미세 파손), Pollution(오염), MissingDie(다이 없음) 중 제품에 등록한 유형입니다. CSV가 없으면 자동 학습·검증 분할을 사용합니다."));
+  let modelStatus = "정상과 등록한 모든 불량 유형에 이미지가 있어야 학습할 수 있습니다.";
+  if (product.requiresRetraining) {
+    modelStatus = "학습에 사용한 이미지가 삭제되었습니다. 남은 데이터로 다시 학습하면 검사를 시작할 수 있습니다.";
+  } else if (usableModel(product)) {
+    modelStatus = "현재 검사에 적용 중인 버전 v" + product.model.version + " · " + product.model.types.join(", ")
+      + (product.model.trainingCount ? " · 학습 이미지 " + product.model.trainingCount + "장" : "");
+  }
+  if (product.model && !usableModel(product) && !product.requiresRetraining) {
+    modelStatus = "이전 실험의 모델 버전 v" + product.model.version + "입니다. 이 작업기에 맞는 모델을 학습하세요.";
+  }
+  train.append(element("p", compute ? modelStatus : "학습을 실행하려면 RunPod 서버 연결에서 GPU 준비 상태를 확인하세요. 학습 폴더는 작업기가 꺼져 있어도 등록할 수 있습니다."));
+  const submit = button(usableModel(product) ? "추가 학습 실행" : "학습 실행", () =>
+    perform(() => commitTraining(product),"학습을 완료하고 이력에 저장했습니다.","학습"),true);
+  const switching=product.trainingHistory?.some(row=>row.entries?.some(entry=>entry.asset)) && (!product.model?.asset || product.model.engine!==activeEngine);
+  submit.dataset.computeAction = "";
+  submit.disabled = !connected || !compute || (!entries.length && !switching);
+  train.append(element("p","학습 대기 "+entries.length+"장"));
+  train.append(submit);
+  if(product.model?.automaticSplit) train.append(element("p", "이 모델은 자동 학습·검증 분할을 사용했습니다. 보고서의 고정 분할 평가와는 구분하세요."));
+  if(product.model?.unavailable?.length) train.append(element("p", "학습·검증 정답 부족으로 자동 유형 판정에서 제외: "+product.model.unavailable.join(", ")));
+  app.append(container("columns", setup, data), renderTrainingFolders(product), train, renderTrainingHistory(product));
+}
+
+function confirmTrainingChange(title, message, work, success) {
+  pendingTrainingChange = {work, success, title};
+  byId("training-change-title").textContent = title;
+  byId("training-change-message").textContent = message;
+  byId("training-change-dialog").showModal();
+}
+
+function trainingFolders(product) {
+  const folders = new Map();
+  for (const record of product.data) {
+    const {id,name,createdAt} = record.folder;
+    if (!folders.has(id)) folders.set(id,{id,name,createdAt,records:[],labels:new Set()});
+    const group = folders.get(id);
+    group.records.push(record);
+    group.labels.add(record.label);
+  }
+  return [...folders.values()];
+}
+
+function renderTrainingFolders(product) {
+  const section = panel("학습 대기 폴더");
+  const folders = trainingFolders(product);
+  if (!folders.length) {
+    section.append(element("p", "등록한 학습 폴더가 여기에 표시됩니다."));
+    return section;
+  }
+
+  const search = searchInput("training-folder-search", "학습 폴더 검색", "폴더명 또는 정답 유형");
+  const list = container("training-folders");
+  function renderFolders() {
+    const matching = folders.filter(folder => matchesQuery(search.input.value, folder.name, ...folder.labels));
+    list.replaceChildren();
+    if (!matching.length) {
+      list.append(element("p", "검색 결과가 없습니다."));
+      return;
+    }
+    const rows = matching.map(folder => {
+      const remove = permittedButton("삭제", () => {
+        const message = "‘"+folder.name+"’의 대기 이미지 "+folder.records.length+"장을 삭제하시겠습니까?";
+        confirmTrainingChange("대기 폴더 삭제", message, async () => {
+          applyProduct(await api(productPath(product,"/folders/" + folder.id + "?revision=" + product.revision),
+            {method:"DELETE"}));
+        }, "학습 폴더의 이미지를 삭제했습니다.");
+      });
+      remove.classList.add("danger");
+      remove.setAttribute("aria-label", folder.name + " · " + [...folder.labels].join(", ") + " 삭제");
+      return [
+        folder.name,
+        [...folder.labels].join(", "),
+        folder.records.length + "장",
+        folder.createdAt ? new Date(folder.createdAt).toLocaleString("ko-KR") : "—",
+        remove,
+      ];
+    });
+    list.append(table(["폴더","정답 유형","이미지","등록 시각","관리"],rows));
+  }
+
+  search.input.oninput = renderFolders;
+  section.append(search.field,list);
+  renderFolders();
+  return section;
+}
+
+function table(headers, rows) {
+  const item = element("table");
+  const head = item.createTHead().insertRow();
+  headers.forEach(label => head.append(element("th", label, {scope:"col"})));
+  const body = item.createTBody();
+  for (const row of rows) {
+    const line = body.insertRow();
+    for (const value of row) {
+      const cell = line.insertCell();
+      if (value instanceof Node) cell.append(value);
+      else cell.textContent = value;
+    }
+  }
+  return container("table-wrap", item);
+}
+
+async function runInspection(product, files, name) {
+  activeInspectionProgress = {productId:product.id,phase:"registering",registered:false,count:files.length};
+  renderWorkflow(product);
+  try {
+    const body = uploadForm(files,{name});
+    const job = await api(productPath(product,"/inspect?revision=" + product.revision), {method:"POST",body});
+    activeInspectionProgress = {...activeInspectionProgress,phase:"inspecting",registered:true};
+    renderWorkflow(product);
+    const result = await waitForJob(job,"검사");
+    applyProduct(result.product);
+    selectedRun = result.runId;
+    historyQuery = "";
+    currentTab = "결과 분석";
+    activeInspectionProgress = null;
+    return product.name + " · " + result.count + "장 검사 결과를 공동 저장소에 저장했습니다.";
+  } catch(error) {
+    activeInspectionProgress = {...activeInspectionProgress,phase:"error"};
+    renderWorkflow(product);
+    throw error;
+  }
+}
+
+function renderInspection(product) {
+  const section = panel("검사 이미지 업로드");
+  const ready = connected && compute && usableModel(product);
+  section.append(element("p", !compute ? "검사를 실행하려면 RunPod 서버 연결에서 GPU 준비 상태를 확인하세요. 이전 검사는 결과 분석에서 확인할 수 있습니다." : ready ? product.name + " · 학습 버전 v" + product.model.version :
+    "학습 탭에서 이 제품의 학습을 완료하면 검사가 활성화됩니다."));
+  const picker = imagePicker("inspection", {folderOnly:true, disabled:!ready});
+  const name = element("input", undefined, {
+    type:"text", id:"inspection-name", maxlength:"80", placeholder:"예: 제품 C · 1차 평가",
+  });
+  section.append(element("label", "검사 결과 이름 (선택)", {for:"inspection-name"}), name, picker.fields, picker.status);
+  const run = button("검사 실행", ready ? () => perform(() =>
+    runInspection(product,picker.images(),name.value),"검사 결과를 저장했습니다.","검사") : null,true);
+  run.dataset.computeAction = "";
+  section.append(container("actions",run));
+  app.append(section);
+}
+
+function history(product) {
+  return product.runs.find(run => run.id === selectedRun) || product.runs[0];
+}
+
+function runDate(run) {
+  return new Date(run.date).toLocaleString("ko-KR");
+}
+
+function runName(run) {
+  return run.name || "검사 " + runDate(run);
+}
+
+function renderHistoryPicker(product, host, run) {
+  const search = searchInput("run-search", "검사 이력 검색", "결과 이름, 날짜, 모델 버전으로 검색", historyQuery);
+  const select = selectInput("runs", [], run.id);
+  const count = element("small", undefined, {"aria-live":"polite"});
+  function fillHistory() {
+    const matching = product.runs.filter(item =>
+      matchesQuery(historyQuery, runName(item), runDate(item), item.date.slice(0,10), "v" + item.version, item.source));
+    const containsSelection = matching.some(item => item.id === run.id);
+    select.replaceChildren();
+    if (!containsSelection) {
+      select.add(new Option(matching.length ? "검색 결과에서 검사 선택" : "검색 결과 없음", "", true, true));
+      select.options[0].disabled = true;
+    }
+    for (const item of matching) {
+      const date = item.name ? " · " + runDate(item) : "";
+      const label = runName(item) + date + " · v" + item.version + " · " + item.source + " · " + item.records.length + "장";
+      select.add(new Option(label, item.id));
+    }
+    select.disabled = !matching.length;
+    if (containsSelection) select.value = run.id;
+    count.textContent = matching.length + "개 / 전체 이력 " + product.runs.length + "개";
+  }
+  search.input.oninput = () => {
+    historyQuery = search.input.value;
+    fillHistory();
+  };
+  select.onchange = () => { selectedRun = select.value; render(); };
+  fillHistory();
+  host.append(container("history-controls", search.field,
+    element("label", "검사 이력", {for:"runs"}), select, count));
+}
+
+function renderRunTitle(product, section, run) {
+  const title = element("h3", runName(run));
+  const edit = permittedButton("이름 변경", () => {
+    editor.hidden = false;
+    formDirty = true;
+    name.focus();
+    name.select();
+  });
+  const editor = element("form", undefined, {hidden:""});
+  const name = element("input", undefined, {type:"text", id:"run-name", required:"", maxlength:"80"});
+  name.value = runName(run);
+  const cancel = button("취소", () => { editor.hidden = true; formDirty = false; name.value = runName(run); edit.focus(); });
+  const save = element("button", "이름 저장", {type:"submit", class:"btn primary"});
+  editor.append(element("label", "결과 이름", {for:"run-name"}), name, container("actions", save, cancel));
+  editor.onsubmit = event => {
+    event.preventDefault();
+    perform(async () => {
+      const newName = name.value.trim();
+      if (!newName) throw new Error("결과 이름을 입력하세요.");
+      applyProduct(await api(productPath(product,"/runs/" + encodeURIComponent(run.id)), {
+        method:"PATCH",data:{revision:product.revision,name:newName}
+      }));
+      historyQuery = "";
+    }, "결과 이름을 저장했습니다.","결과 이름 저장");
+  };
+  section.append(container("row history-title", container("history-title-label", title, edit, reviewStatus(run))), editor);
+}
+
+function recordImage(record, thumbnail = false) {
+  const src = cloud.preview(record);
+  const placeholder = container("placeholder", element("small", thumbnail ? "이미지 없음" : "이 검사 이력에 저장된 이미지가 없습니다."));
+  if (!src) return placeholder;
+  const image = element("img", undefined, {src, alt:record.name, class:"review-image"});
+  if (thumbnail) image.loading = "lazy";
+  image.addEventListener("error", () => image.replaceWith(placeholder), {once:true});
+  return image;
+}
+
+const legacyDefectAliases = new Map([
+  ["die_broken", "die 파손"],
+  ["다이 파손", "die 파손"],
+  ["die_ink", "잉크 오염"],
+  ["no_die", "die 없음"],
+  ["다이 없음", "die 없음"]
+]);
+
+function defectLabelFor(product) {
+  const normalize = type => type.normalize("NFC").trim().toLowerCase();
+  const aliasKey = key => legacyDefectAliases.get(key) ?? key;
+  const configured = new Map();
+  const aliases = new Map();
+  for (const label of product?.types || []) {
+    const key = normalize(label);
+    configured.set(key, label);
+    aliases.set(aliasKey(key), label);
+  }
+  for (const [previous, current] of Object.entries(product?.typeAliases ?? {})) {
+    if (product.types.includes(current)) aliases.set(aliasKey(normalize(previous)), current);
+  }
+  // Match the selected product's labels while preserving older, unmatched types.
+  return type => {
+    const key = normalize(type);
+    return configured.get(key) ?? aliases.get(aliasKey(key)) ?? type;
+  };
+}
+
+function resolvedStatus(record) { return record.final?.status || record.status; }
+function resolvedTypes(record) { return record.final?.types || record.types || []; }
+function displayedTypes(record, labelFor) {
+  return [...new Set(resolvedTypes(record).map(labelFor))];
+}
+
+function pendingReview(record) {
+  return record.status === REVIEW && ![NORMAL, DEFECT].includes(record.final?.status);
+}
+
+function reviewSummary(run) {
+  const requested = run.records.filter(record => record.status === REVIEW);
+  const pending = requested.filter(pendingReview).length;
+  return {total:requested.length, pending, completed:requested.length - pending,
+    label:!requested.length ? "관리자 검토 대상 없음" : pending ? "관리자 검토 대기중" : "관리자 검토 완료"};
+}
+
+function reviewStatus(run) {
+  const summary = reviewSummary(run);
+  const status = container("review-status " + (!summary.total ? "neutral" : summary.pending ? "pending" : "complete"),
+    element("strong", summary.label), element("span", summary.total
+      ? summary.completed + "/" + summary.total + "장 완료 · 대기 " + summary.pending + "장"
+      : "AI 판정에서 검토 요청된 이미지가 없습니다."));
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  return status;
+}
+
+function renderReview(product) {
+  const section = panel("관리자 검토");
+  app.append(section);
+  const run = history(product);
+  if (!run) { section.append(element("p", "검사를 실행하면 확인이 필요한 이미지가 표시됩니다.")); return; }
+  renderHistoryPicker(product, section, run);
+  section.append(reviewStatus(run));
+  const cards = container("review-grid");
+  run.records.forEach((record, index) => {
+    if (!pendingReview(record)) return;
+    const card = button("", () => openRecord(product, run, index, true));
+    card.className = "sample";
+    card.dataset.recordIndex = String(index);
+    card.setAttribute("aria-label", record.name + " 검토");
+    card.append(element("span", REVIEW, {class:"tag"}), recordImage(record, true),
+      element("strong", record.name), element("small", record.reason));
+    cards.append(card);
+  });
+  section.append(cards.childElementCount ? cards : element("p", reviewSummary(run).total
+    ? "모든 관리자 검토가 완료되었습니다. 확정 결과는 결과 분석에서 확인하세요."
+    : "이 검사에는 검토 요청이 없습니다."));
+}
+
+let recordViewer = null;
+const reviewDrafts = new Map();
+const reviewKey = (product, run, index) => product.id + "/" + run.id + "/" + index;
+function recordIndices(run, reviewOnly) {
+  return run.records.flatMap((record, index) => !reviewOnly || pendingReview(record) ? [index] : []);
+}
+
+function moveRecord(delta) {
+  if (!recordViewer || busy) return;
+  const product = products.find(item => item.id === recordViewer.productId);
+  const run = product?.runs.find(item => item.id === recordViewer.runId);
+  if (!run) return;
+  const indices = recordIndices(run, recordViewer.reviewOnly);
+  const target = indices[indices.indexOf(recordViewer.index) + delta];
+  if (target !== undefined) openRecord(product, run, target, recordViewer.reviewOnly);
+}
+
+function openRecord(product, run, index, allowReview = false) {
+  const latest = products.find(item => item.id === product.id);
+  product = latest || product;
+  run = product.runs.find(item => item.id === run.id) || run;
+  const record = run.records[index];
+  if (!record) return;
+  const reviewOnly = Boolean(allowReview && pendingReview(record));
+  recordViewer = {productId:product.id, runId:run.id, index, reviewOnly};
+  const indices = recordIndices(run, reviewOnly);
+  const position = indices.indexOf(index);
+  const dialog = byId("record-dialog");
+  const body = byId("record-dialog-body");
+  byId("record-dialog-title").textContent = record.name;
+  const previous = button("이전 이미지", () => moveRecord(-1));
+  const next = button("다음 이미지", () => moveRecord(1));
+  previous.disabled = position <= 0;
+  next.disabled = position < 0 || position >= indices.length - 1;
+  previous.dataset.recordNav = "previous";
+  next.dataset.recordNav = "next";
+  const counter = element("span", (position + 1) + " / " + indices.length + (reviewOnly ? " · 검토 대기" : " · 전체 이미지"), {"aria-live":"polite"});
+  previous.textContent = "‹";
+  next.textContent = "›";
+  previous.className = "btn image-arrow previous";
+  next.className = "btn image-arrow next";
+  previous.setAttribute("aria-label", "이전 이미지"); previous.title = "이전 이미지 (←)";
+  next.setAttribute("aria-label", "다음 이미지"); next.title = "다음 이미지 (→)";
+  const navigation = container("record-navigation", counter);
+  const media = container("record-media", previous, container("record-image-content", recordImage(record)), next);
+  const types = displayedTypes(record, defectLabelFor(product));
+  const summary = ["1차 " + record.initial, "AI 원본 " + record.status, "최종 결과 " + resolvedStatus(record), ...types, record.reason];
+  body.replaceChildren(navigation, media, element("p", summary.filter(Boolean).join(" · ")));
+  body.append(element("small", "이미지 양옆 화살표 또는 키보드 좌우 방향키로 이동합니다."));
+  if (reviewOnly && editor && connected) renderReviewForm(body, product, run, record, index);
+  else if (record.final) body.append(element("p", "관리자 검토 완료 · 확정 결과가 결과 분석에 반영되었습니다."));
+  if (!dialog.open) dialog.showModal();
+}
+
+function renderReviewForm(detail, product, run, record, index) {
+  const key = reviewKey(product, run, index);
+  const draft = reviewDrafts.get(key);
+  let normal = draft?.normal || false;
+  const selected = new Set(draft?.types || []);
+  const labelFor = defectLabelFor(product);
+  const available = run.types?.length ? run.types : product.types;
+  const grouped = new Map();
+  for (const type of available) {
+    const name = labelFor(type);
+    if (!grouped.has(name)) grouped.set(name, {name, value:type});
+  }
+  const controls = [];
+  const group = container("review-choice-group");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "최종 판정 선택");
+  const output = element("p", "선택 후 ‘최종 판정 저장’을 누르면 반영됩니다.", {id:"review-save-status", role:"status"});
+  const remember = () => reviewDrafts.set(key, {normal, types:[...selected]});
+  function sync() {
+    normalButton.setAttribute("aria-pressed", String(normal));
+    for (const {control, value} of controls) control.setAttribute("aria-pressed", String(selected.has(value)));
+    remember();
+  }
+  const normalButton = button("정상", () => { normal = true; selected.clear(); sync(); });
+  normalButton.className = "btn review-choice normal-choice";
+  group.append(normalButton);
+  for (const {name, value} of grouped.values()) {
+    const control = button("불량 · " + name, () => {
+      normal = false;
+      if (selected.has(value)) selected.delete(value); else selected.add(value);
+      sync();
+    });
+    control.className = "btn review-choice defect-choice";
+    controls.push({control, value});
+    group.append(control);
+  }
+  sync();
+  const save = permittedButton("최종 판정 저장", async () => {
+    if (busy) return;
+    if (!normal && !selected.size) {
+      output.textContent = "정상 또는 하나 이상의 불량 유형을 선택하세요.";
+      output.setAttribute("role", "alert");
+      return;
+    }
+    busy = true;
+    app.inert = true;
+    const close = byId("record-dialog").querySelector('form[method="dialog"] button');
+    close.disabled = true;
+    const position = recordIndices(run, true).indexOf(index);
+    for (const control of [normalButton, ...controls.map(item => item.control), save,
+      ...byId("record-dialog-body").querySelectorAll("[data-record-nav]")]) control.disabled = true;
+    output.textContent = "최종 판정을 저장하고 있습니다.";
+    try {
+      const path = productPath(product, "/runs/" + encodeURIComponent(run.id) + "/records/" + index);
+      const snapshot = await api(path, {method:"PUT", data:{revision:product.revision,
+        status:normal ? NORMAL : DEFECT, types:normal ? [] : [...selected]}});
+      applyProduct(snapshot);
+      reviewDrafts.delete(key);
+      render();
+      const currentRun = snapshot.runs.find(item => item.id === run.id);
+      const remaining = recordIndices(currentRun, true);
+      if (remaining.length) {
+        openRecord(snapshot, currentRun, remaining[Math.min(Math.max(position, 0), remaining.length - 1)], true);
+        byId("review-save-status").textContent = "저장 완료 · 결과 분석에 반영했습니다. 다음 대기 이미지를 검토하세요.";
+      } else {
+        byId("record-dialog").close();
+        taskStatus("done", "관리자 검토 완료", "모든 검토가 완료되었습니다. 확정 결과를 결과 분석에 반영했습니다.");
+      }
+    } catch (error) {
+      // Keep the user's selection and the record open when persistence fails.
+      output.textContent = error?.status === 409
+        ? "다른 사용자가 이 제품을 변경했습니다. 창을 닫고 새로고침한 뒤 다시 검토하세요."
+        : "저장하지 못했습니다. " + (error?.message || "연결을 확인하고 다시 시도하세요.");
+      output.setAttribute("role", "alert");
+      for (const control of [normalButton, ...controls.map(item => item.control), save]) control.disabled = false;
+      const indices = recordIndices(run, true);
+      const ordinal = indices.indexOf(index);
+      byId("record-dialog-body").querySelector('[data-record-nav="previous"]').disabled = ordinal <= 0;
+      byId("record-dialog-body").querySelector('[data-record-nav="next"]').disabled = ordinal >= indices.length - 1;
+    } finally {
+      close.disabled = false;
+      app.inert = false;
+      busy = false;
+    }
+  }, true);
+  detail.append(element("h3", "최종 판정"), group,
+    element("small", "정상과 불량은 함께 선택할 수 없습니다. 불량 유형은 여러 개 선택할 수 있습니다."),
+    container("actions review-save", save), output);
+}
+
+byId("record-dialog").addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || busy) return;
+  if (event.target.matches("input, textarea, select, [contenteditable=true]")) return;
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    moveRecord(event.key === "ArrowLeft" ? -1 : 1);
+  }
+});
+byId("record-dialog").addEventListener("cancel", event => { if (busy) event.preventDefault(); });
+byId("record-dialog").addEventListener("close", () => { recordViewer = null; reviewDrafts.clear(); });
+
+function renderBars(host, entries, scale) {
+  for (const [name,count] of entries) {
+    const fill = element("span");
+    fill.style.width = (100 * count / Math.max(1,scale)) + "%";
+    const track = container("bar-track", fill);
+    track.setAttribute("aria-hidden", "true");
+    host.append(container("bar-row", element("span", name), track, element("strong", count + "장")));
+  }
+}
+
+const RESULTS_PAGE_SIZE = 24;
+const analysisState = {key:"", layout:"grid", status:"", query:"", page:1};
+
+function analysisDecision(record) {
+  return {status:resolvedStatus(record), types:resolvedTypes(record)};
+}
+
+function analysisRecords(run, query = "", status = "", labelFor = value => value) {
+  return run.records.map((record,index) => ({record,index})).filter(({record}) => {
+    const decision = analysisDecision(record);
+    return (!status || decision.status === status) && matchesQuery(query, record.name, record.initial,
+      decision.status, ...decision.types.map(labelFor), ...decision.types, record.reason);
+  });
+}
+
+function statusClass(status) {
+  return status === NORMAL ? "normal" : status === DEFECT ? "defect" : status === REVIEW ? "waiting" : "error";
+}
+
+function inspectionCSV(product, run) {
+  const labelFor = defectLabelFor(product);
+  const safe = value => {
+    let text = String(value ?? "");
+    if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
+  const rows = [["제품", "검사 이력", "모델 버전", "검사 일시", "이미지", "1차 판정", "AI 원본 판정", "AI 불량 유형", "최종 판정", "최종 불량 유형", "관리자 검토", "검토 사유"]];
+  for (const record of run.records) rows.push([product.name, runName(run), run.version, run.date,
+    record.name, record.initial, record.status, (record.types || []).map(labelFor).join(" / "),
+    resolvedStatus(record), displayedTypes(record,labelFor).join(" / "),
+    record.status === REVIEW ? pendingReview(record) ? "대기" : "완료" : "대상 없음", record.reason]);
+  return "\ufeff" + rows.map(row => row.map(safe).join(",")).join("\r\n");
+}
+
+function downloadInspection(product, run) {
+  const url = URL.createObjectURL(new Blob([inspectionCSV(product,run)], {type:"text/csv;charset=utf-8"}));
+  const link = element("a", undefined, {href:url, download:(runName(run).replace(/[\\/:*?"<>|]/g,"_") || "검사결과") + ".csv"});
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+let activeInspectionProgress = null;
+
+function workflowProgress(product, run, activity = null) {
+  const item = (state, detail) => ({state, detail});
+  // Match the completed models shown in the existing training-history panel,
+  // including older products that retain a model without detailed history rows.
+  const learningHistory = trainingHistoryRows(product);
+  const latestModel = learningHistory.at(-1)?.model;
+  const trained = learningHistory.length
+    ? item("done", "학습 이력 " + learningHistory.length + "개 · v" + latestModel.version)
+    : item("pending", product.data?.length ? product.data.length + "장 학습 대기" : "학습 전");
+  if (activity?.productId === product.id) {
+    if (activity.phase === "registering") return [trained,item("running","검사 이미지 전송 중"),item("pending","검토 전"),item("pending","분석 전")];
+    if (activity.phase === "inspecting") return [trained,item("running","AI 검사 진행 중"),item("pending","검토 전"),item("pending","분석 전")];
+    if (activity.phase === "error") return [trained,item("error",activity.registered ? "검사 작업 실패" : "검사 이미지 전송 실패"),item("pending","검토 전"),item("pending","분석 전")];
+  }
+  const records = Array.isArray(run?.records) ? run.records : [];
+  const state = String(run?.state || run?.status || "").toLowerCase();
+  const running = ["queued","running","pending","processing"].includes(state);
+  const failed = ["error","failed","cancelled","canceled"].includes(state);
+  const validRecords = records.length > 0 && records.every(record=>[NORMAL,DEFECT,REVIEW].includes(record.status));
+  const inspected = validRecords && !running && !failed;
+  const inspection = failed ? item("error","검사 작업 실패") : running ? item("running","AI 검사 진행 중")
+    : inspected ? item("done",records.length+"장 검사 결과 저장") : item("pending",records.length ? "검사 완료 정보 없음" : "검사 전");
+  if (!inspected) return [trained,inspection,item("pending","검토 전"),item("pending","분석 전")];
+  const review = reviewSummary(run);
+  const reviewed = !review.total ? item("skipped","검토 대상 없음") : review.pending
+    ? item("running",review.completed+"/"+review.total+"장 검토 완료") : item("done",review.total+"장 검토 완료");
+  const analysis = review.pending ? item("pending","검토 완료 후 분석") : item("done","분석 결과 준비 완료");
+  return [trained,inspection,reviewed,analysis];
+}
+
+function renderWorkflow(product) {
+  const run = history(product);
+  const activity = currentTab === "검사" ? activeInspectionProgress : null;
+  const steps = workflowProgress(product,run,activity);
+  const labels = ["이미지 학습", "AI 검사", "관리자 검토", "결과 분석"];
+  const block = container("workflow-block");
+  const flow = element("ol",undefined,{class:"workflow","aria-label":"검사 작업 단계"});
+  labels.forEach((label,index)=>{
+    const step = steps[index];
+    const node = element("li",undefined,{class:step.state,"data-workflow-state":step.state,
+      "aria-label":label+" · "+step.detail,title:step.detail});
+    const mark = step.state === "done" ? "✓" : step.state === "skipped" || step.state === "unknown" ? "—"
+      : step.state === "error" ? "!" : String(index+1);
+    node.append(element("span",mark,{class:"step-mark","aria-hidden":"true"}),
+      container("workflow-label",element("span",label),element("small",step.detail)));
+    if(step.state === "running")node.setAttribute("aria-current","step");
+    flow.append(node);
+  });
+  block.append(flow,element("p",activity?.productId===product.id
+    ? "이미지 학습은 저장된 학습 이력, AI 검사부터는 현재 요청한 검사 작업을 기준으로 표시합니다."
+    : run ? "진행 기준 · 이미지 학습은 제품의 학습 이력, 검사·검토·분석은 ‘"+runName(run)+"’의 저장 결과를 확인합니다."
+      : "제품의 저장된 학습 이력을 기준으로 표시합니다. 이미지만 추가한 상태는 학습 완료로 표시하지 않습니다.",
+    {class:"workflow-scope"}));
+  const previous = app.querySelector(".workflow-block");
+  if(previous)previous.replaceWith(block);else app.append(block);
+}
+
+function renderAnalysis(product) {
+  const run = history(product);
+  const section = panel("검사 결과");
+  section.classList.add("analysis-overview");
+  app.append(section);
+  if (!run) {
+    section.append(element("p", "검사를 실행하면 검사 이력과 이미지별 결과를 확인할 수 있습니다.", {class:"empty-state"}));
+    return;
+  }
+  const key = product.id + "/" + run.id;
+  if (analysisState.key !== key) Object.assign(analysisState,{key,status:"",query:"",page:1});
+  const controlbar = container("analysis-context");
+  renderHistoryPicker(product, controlbar, run);
+  section.append(controlbar);
+  renderRunTitle(product, section, run);
+  const known = {"rgb-edge-logistic-v1":"CPU 기능 테스트", "dino-b-convnextv2-b-v1":"DINOv3 ViT-B/16 + ConvNeXt V2 Base"};
+  section.append(element("p", "실행 모델 · " + (run.modelName || known[run.engine] || "이전 이력 · 모델 구성 미기록"), {class:"model-profile"}));
+  const statuses = [NORMAL, DEFECT, REVIEW];
+  const counts = statuses.map(status => run.records.filter(record => analysisDecision(record).status === status).length);
+  const metrics = container("result-metrics");
+  ["전체 검사",...statuses].forEach((name,index) => {
+    const metric = container("result-metric " + (index ? statusClass(statuses[index-1]) : "total"),
+      element("span",name),element("strong",(index ? counts[index-1] : run.records.length).toLocaleString()));
+    metrics.append(metric);
+  });
+  section.append(metrics);
+  const left = container("analysis-sidebar");
+  const historyPanel = panel("검사 이력");
+  const historyList = container("inspection-history-list");
+  for (const item of product.runs) {
+    const select = button("",()=>{selectedRun=item.id;historyQuery="";render();});
+    select.className = "history-item";
+    select.setAttribute("aria-pressed",String(item.id === run.id));
+    select.append(container("history-item-main",element("strong",runName(item)),element("small",runDate(item))),
+      element("span",item.records.length+"장",{class:"history-count"}));
+    historyList.append(select);
+  }
+  historyPanel.append(historyList);
+  const reviewPanel = panel("관리자 검토 요약");
+  const summary = reviewSummary(run);
+  reviewPanel.append(reviewStatus(run));
+  const reviewed = run.records.filter(record=>record.status===REVIEW);
+  const reviewCounts = container("review-summary-counts");
+  for (const status of [NORMAL,DEFECT]) reviewCounts.append(container("review-summary-count " + statusClass(status),
+    element("span",status+" 확정"),element("strong",reviewed.filter(record=>record.final?.status===status).length)));
+  reviewPanel.append(reviewCounts);
+  const labelFor = defectLabelFor(product);
+  const types = panel("불량 유형 분포");
+  const typeNames = [...new Set([...(run.types||[]).map(labelFor), ...run.records.flatMap(record=>analysisDecision(record).types.map(labelFor))])];
+  renderBars(types,typeNames.map(type=>[type,run.records.filter(record=>{
+    const decision=analysisDecision(record);
+    return decision.status===DEFECT && decision.types.map(labelFor).includes(type);
+  }).length]),counts[1]);
+  types.append(element("small","복수 불량 유형은 각각 집계합니다."));
+  const reasons = panel("검토 사유별 현황");
+  const reasonNames = [...new Set([...REVIEW_REASONS,...reviewed.map(record=>record.reason).filter(Boolean)])];
+  reasons.append(table(["검토 사유","요청","대기","정상 확정","불량 확정"],reasonNames.map(reason=>{
+    const matches=reviewed.filter(record=>record.reason===reason);
+    return [reason,matches.length,matches.filter(pendingReview).length,
+      matches.filter(record=>record.final?.status===NORMAL).length,matches.filter(record=>record.final?.status===DEFECT).length];
+  })));
+  left.append(historyPanel,reviewPanel,types,reasons);
+  const detail = panel("최종 결과");
+  detail.classList.add("analysis-results");
+  renderRecordSearch(detail,product,run,labelFor);
+  app.append(container("analysis-workspace",left,detail));
+}
+
+function renderRecordSearch(detail, product, run, labelFor) {
+  const toolbar = container("result-toolbar");
+  const gridButton = button("격자 보기",()=>{analysisState.layout="grid";fillResults();});
+  const listButton = button("목록 보기",()=>{analysisState.layout="list";fillResults();});
+  gridButton.classList.add("view-mode"); listButton.classList.add("view-mode");
+  toolbar.append(container("view-mode-controls",gridButton,listButton));
+  detail.firstElementChild.classList.add("result-panel-heading");
+  detail.prepend(container("result-panel-header",detail.firstElementChild,toolbar));
+  const filters = container("result-status-filters");
+  const statusButtons = [];
+  for (const status of ["",NORMAL,DEFECT,REVIEW]) {
+    const count = status ? run.records.filter(record=>analysisDecision(record).status===status).length : run.records.length;
+    const control = button((status||"전체")+" ("+count+")",()=>{analysisState.status=status;analysisState.page=1;fillResults();});
+    control.className="btn status-filter";
+    statusButtons.push({status,control}); filters.append(control);
+  }
+  const search = searchInput("record-search","판정 결과 검색","이미지 번호, 불량 유형, 검토 사유로 검색",analysisState.query);
+  search.input.oninput = ()=>{analysisState.query=search.input.value;analysisState.page=1;fillResults();};
+  const items = container("result-items");
+  const count = element("p",undefined,{class:"result-count","aria-live":"polite"});
+  const pages = container("result-pagination");
+  pages.setAttribute("aria-label","검사 이미지 페이지");
+  const exportButton = button("검사 결과 CSV 내보내기",()=>downloadInspection(product,run),true);
+  exportButton.disabled=!run.records.length;
+  detail.append(filters,search.field,element("p","관리자 검토가 저장된 이미지는 확정 결과로 표시됩니다.",{class:"result-view-note"}),items,
+    container("result-footer",container("pagination-group",count,pages),exportButton));
+  function fillResults() {
+    const matches = analysisRecords(run,analysisState.query,analysisState.status,labelFor);
+    const pageCount = Math.max(1,Math.ceil(matches.length/RESULTS_PAGE_SIZE));
+    analysisState.page=Math.max(1,Math.min(pageCount,analysisState.page));
+    const start=(analysisState.page-1)*RESULTS_PAGE_SIZE;
+    const visible=matches.slice(start,start+RESULTS_PAGE_SIZE);
+    items.replaceChildren();pages.replaceChildren();
+    gridButton.setAttribute("aria-pressed",String(analysisState.layout==="grid"));
+    listButton.setAttribute("aria-pressed",String(analysisState.layout==="list"));
+    for (const {status,control} of statusButtons) control.setAttribute("aria-pressed",String(status===analysisState.status));
+    if (!matches.length) items.append(element("p","검색 조건에 맞는 이미지가 없습니다.",{class:"empty-state"}));
+    else if (analysisState.layout==="list") {
+      items.append(table(["이미지","1차","AI 원본","최종 결과","불량 유형","확인"],visible.map(({record,index})=>[
+        record.name,record.initial,record.status,resolvedStatus(record),
+        analysisDecision(record).types.map(labelFor).join(", ")||"—",
+        button("열기",()=>openRecord(product,run,index))])));
+    } else {
+      const grid=container("result-image-grid");
+      for (const {record,index} of visible) {
+        const decision=analysisDecision(record);
+        const card=button("",()=>openRecord(product,run,index));
+        card.className="result-card";card.setAttribute("aria-label",record.name+" 상세보기");
+        const meta=container("result-card-meta",element("strong",record.name),element("span",decision.status,{class:"decision-badge "+statusClass(decision.status)}));
+        meta.append(container("decision-line",element("span","최종 판정"),element("b",resolvedStatus(record))),
+          container("decision-line",element("span","AI 원본"),element("span",record.status)));
+        const labels=[...new Set(decision.types.map(labelFor))];
+        if(labels.length)meta.append(element("small",labels.join(" · "),{class:"result-card-types"}));
+        if(record.reason)meta.append(element("small",record.reason,{class:"result-card-reason"}));
+        card.append(container("result-card-image",recordImage(record,true)),meta);grid.append(card);
+      }
+      items.append(grid);
+    }
+    count.textContent=matches.length ? "전체 "+matches.length+"건 · "+(start+1)+"–"+Math.min(start+RESULTS_PAGE_SIZE,matches.length)+"건 표시" : "전체 0건";
+    const pageButton=(label,target,disabled=false)=>{
+      const control=button(label,()=>{analysisState.page=target;fillResults();});
+      control.disabled=disabled;pages.append(control);return control;
+    };
+    pageButton("이전 페이지",analysisState.page-1,analysisState.page===1);
+    const first=Math.max(1,Math.min(analysisState.page-2,pageCount-4));
+    for(let pageNumber=first;pageNumber<=Math.min(pageCount,first+4);pageNumber++) {
+      const control=pageButton(String(pageNumber),pageNumber);
+      control.setAttribute("aria-label",pageNumber+" 페이지");
+      if(pageNumber===analysisState.page)control.setAttribute("aria-current","page");
+    }
+    pageButton("다음 페이지",analysisState.page+1,analysisState.page===pageCount);
+  }
+  fillResults();
+}
+
+
+byId("cancel-delete").onclick = () => byId("delete-dialog").close();
+byId("delete-form").onsubmit = event => {
+  event.preventDefault();
+  const product = deleteTarget;
+  byId("delete-dialog").close();
+  if (!product) return;
+  perform(async () => {
+    await api(productPath(product,"?revision=" + product.revision),{method:"DELETE"});
+    products = products.filter(item => item.id !== product.id);
+  }, "‘" + product.name + "’ 제품을 삭제했습니다.","제품 삭제");
+};
+byId("delete-dialog").onclose = () => { deleteTarget = null; };
+
+byId("cancel-training-change").onclick = () => byId("training-change-dialog").close();
+byId("training-change-form").onsubmit = event => {
+  event.preventDefault();
+  const change = pendingTrainingChange;
+  byId("training-change-dialog").close();
+  if (change) perform(change.work, change.success, change.title);
+};
+byId("training-change-dialog").onclose = () => { pendingTrainingChange = null; };
+
+byId("cancel-product").onclick = () => byId("product-dialog").close();
+byId("product-form").onsubmit = async event => {
+  event.preventDefault();
+  try {
+    const name = byId("product-name").value.trim();
+    if (!name) throw new Error("제품명을 입력하세요.");
+    if (products.some(product => product.name === name)) throw new Error("이미 등록된 제품명입니다.");
+    const types = parseTypes(byId("product-types").value);
+    byId("product-dialog").close();
+    await perform(async () => {
+      const product = await api("/api/products",{method:"POST",data:{name,types}});
+      applyProduct(product);
+      page="학습";
+      currentId = product.id;
+      currentTab = "학습";
+      selectedRun = null;
+      historyQuery = "";
+      productQuery = "";
+      event.target.reset();
+    }, "제품을 등록했습니다.","제품 등록");
+  } catch (error) {
+    byId("product-dialog").close();
+    taskStatus("error","제품 등록 오류",error.message);
+  }
+};
+
+function markFormDirty(event) {
+  if (event.target.matches("textarea,input:not([type=search]),#training-label,#review-decision")) formDirty = true;
+}
+app.addEventListener("input",markFormDirty);
+app.addEventListener("change",markFormDirty);
+
+</script>
+<script>
+let page = "대시보드";
+let connected = false, compute = false, activeEngine = "", editor = false;
+let dashProduct = "", days = 0, resultFilter = "";
+
+const palette = ["#2563eb","#0d8b78","#d78527","#7659af","#d05d70","#5285a0"];
+const statusColors = ["#137c68","#bd4456","#b97710"];
+function permittedButton(label, action, primary=false) {
+  const control = button(label, action, primary);
+  if (!editor || !connected) {
+    control.disabled = true;
+    control.title = connected ? "편집자 로그인 후 사용" : "서버 연결 후 사용";
+  }
+  return control;
+}
+function openPage(next) {
+  page = next;
+  if (TABS.includes(next)) {
+    currentTab = next;
+    if (!products.some(p=>p.id===currentId)) currentId = sortedProducts()[0]?.id || null;
+  } else currentId = null;
+  selectedRun = null;
+  historyQuery = "";
+  render();
+}
+function shell() {
+  const nav = byId("rail-nav");
+  nav.replaceChildren();
+  for (const name of ["대시보드","제품 관리",...TABS]) {
+    const b = button(name,()=>openPage(name));
+    if(name===page) b.setAttribute("aria-current","page");
+    nav.append(b);
+  }
+  byId("workspace-status").textContent = !connected ? "공동 저장소 연결 확인 중" :
+    !compute ? "공동 저장소 연결 · RunPod 준비 필요" : activeEngine.startsWith("rgb") ? "공동 저장소 연결 · CPU 작업기" : "공동 저장소 연결 · RunPod GPU";
+  const login = byId("login-toggle");
+  login.textContent = editor ? "편집자 로그아웃" : "편집자 로그인";
+  login.disabled = !connected;
+}
+const productOrder = new Intl.Collator("ko-KR", {numeric:true, sensitivity:"base"});
+function sortedProducts() {
+  return [...products].sort((a,b) => productOrder.compare(a.name,b.name) || a.id.localeCompare(b.id));
+}
+function productOptions(ordered) {
+  return ordered.map(product => ({value:product.id, label:product.name}));
+}
+function chooseProduct() {
+  const pick = selectInput("workspace-product",productOptions(sortedProducts()),currentId);
+  pick.setAttribute("aria-label","작업 제품");
+  pick.onchange = ()=>{ currentId=pick.value; selectedRun=null; historyQuery=""; render(); };
+  return pick;
+}
+function dateKey(value) {
+  return new Date(value).toLocaleDateString("sv-SE",{timeZone:"Asia/Seoul"});
+}
+function dashboard() {
+  const ordered = sortedProducts();
+  const product = ordered.find(item => item.id === dashProduct) ?? ordered[0];
+  dashProduct = product?.id ?? "";
+  const pick = selectInput("dash-product",productOptions(ordered),dashProduct);
+  pick.disabled = !product;
+  const period = selectInput("dash-days",[{label:"전체 기간",value:"0"},{label:"최근 7일",value:"7"},{label:"최근 30일",value:"30"}],String(days));
+  pick.setAttribute("aria-label","대시보드 제품");period.setAttribute("aria-label","집계 기간");
+  pick.onchange=()=>{dashProduct=pick.value;render();};period.onchange=()=>{days=Number(period.value);render();};
+  app.append(container("page-head",container("",element("h1","반도체 패키지 검사 현황"),element("p","제품별 검사 결과와 관리자 검토 진행 상황")),container("tools",period,pick)));
+  const now = Date.now();
+  const week = Array.from({length:7}, (_,i) => dateKey(now - (6-i)*86400000));
+  const periodStart = days && dateKey(now - (days-1)*86400000);
+  const runs = (product?.runs || []).filter(run => !periodStart || dateKey(run.date) >= periodStart)
+    .sort((a,b) => new Date(b.date) - new Date(a.date));
+  const statuses = [NORMAL, DEFECT, REVIEW];
+  const dailyTypes = new Map();
+  const labelFor = defectLabelFor(product);
+  const knownTypes = new Set(product?.types || []);
+  const counts = new Map(), typeCounts = new Map(), daily = new Map(), latest = [];
+  let size=0;
+  for(const r of runs) {
+    const key=dateKey(r.date);
+    if(!daily.has(key)) daily.set(key,[0,0,0]);
+    if(!dailyTypes.has(key)) dailyTypes.set(key,new Map());
+    r.records.forEach((rec,i)=>{
+      const status=resolvedStatus(rec);
+      size++; counts.set(status,(counts.get(status)||0)+1);
+      const idx=statuses.indexOf(status);
+      if(idx>=0) daily.get(key)[idx]++;
+      if(status===DEFECT) for(const label of displayedTypes(rec, labelFor)) {
+        knownTypes.add(label);
+        typeCounts.set(label,(typeCounts.get(label)||0)+1);
+        const countsOnDate = dailyTypes.get(key);
+        countsOnDate.set(label,(countsOnDate.get(label)||0)+1);
+      }
+      if(latest.length<5 && (!resultFilter||resultFilter===status)) latest.push({r,rec,i});
+    });
+  }
+  const kpis=container("kpis");
+  const labels=["총 검사 이미지","정상 판정","불량 판정","재검토 필요","검사 이력"];
+  [size,...[NORMAL,DEFECT,REVIEW].map(s=>counts.get(s)||0),runs.length].forEach((n,i)=>{
+    const card=container("kpi",element("span",labels[i]),element("strong",n.toLocaleString()),element("small",i===4?"회":i===0?"장":(size?(100*n/size).toFixed(1):"0")+"%"));
+    card.style.setProperty("--tone",["#205bd7",...statusColors,"#7556ae"][i]);kpis.append(card);
+  });
+  const recent=panel("최근 검사 결과"), dist=panel("불량 유형별 분포"), trend=panel("최근 7일 검사 추이"), log=panel("최근 검사 이력");
+  const defectTrend = panel("최근 7일 불량 유형별 추이");
+  const typeColors = new Map([...knownTypes].map((label,index) => [label,palette[index%palette.length]]));
+  const filter=selectInput("recent-status",[{label:"전체 판정",value:""},NORMAL,DEFECT,REVIEW],resultFilter);
+  filter.setAttribute("aria-label","최근 결과 판정");filter.onchange=()=>{resultFilter=filter.value;render();};
+  recent.append(container("row",recent.firstChild,container("tools",filter)));
+  function inspectRun(run, index) {
+    const record = run.records[index];
+    currentId = product.id;
+    selectedRun = run.id;
+    historyQuery = "";
+    currentTab = page = record && pendingReview(record) ? "관리자 검토" : "결과 분석";
+    render();
+    if (record) openRecord(product, run, index, currentTab === "관리자 검토");
+  }
+  const cards=container("recent");
+  for(const {r,rec,i} of latest) {
+    const b=button("",()=>inspectRun(r,i)); b.className="sample";
+    b.append(element("span",resolvedStatus(rec),{class:"tag"}),recordImage(rec,true),element("strong",rec.name),element("small",product.name));
+    cards.append(b);
+  }
+  recent.append(latest.length?cards:element("p","표시할 검사 이미지가 없습니다.",{class:"blank"}));
+  const entries=[...typeCounts].sort((a,b)=>b[1]-a[1]);
+  const total=entries.reduce((a,b)=>a+b[1],0), stops=[], legend=element("ul",undefined,{class:"legend"});
+  let pos=0;
+  entries.forEach(([name,n])=>{const c=typeColors.get(name);stops.push(c+" "+pos+"% "+(pos+=100*n/total)+"%");
+    const li=element("li");li.append(dot(c),document.createTextNode(name+" · "+n+"건"));legend.append(li);});
+  const ring=container("ring",element("b",total.toLocaleString()));if(total)ring.style.background="conic-gradient("+stops.join(",")+")";
+  dist.append(container("dist",ring,total?legend:element("small","확정된 불량 유형이 없습니다.")),element("small","한 이미지의 복수 유형은 각각 1건으로 집계합니다."));
+  renderTrend(trend, week, statuses.map((label,index) => ({
+    label, color:statusColors[index], counts:week.map(date => daily.get(date)?.[index] || 0)
+  })));
+  renderTrend(defectTrend, week, [...knownTypes].map(label => ({
+    label, color:typeColors.get(label), counts:week.map(date => dailyTypes.get(date)?.get(label) || 0)
+  })));
+  if(runs.length)log.append(table(["제품","검사 이름","이미지"],runs.slice(0,5).map(run=>
+    [product.name,button(runName(run),()=>inspectRun(run)),run.records.length+"장"])));
+  else log.append(element("p","검사를 완료하면 이곳에 기록됩니다.",{class:"blank"}));
+  app.append(kpis,container("dash-grid",recent,dist,container("trend-stack",trend,defectTrend),log));
+}
+
+function renderTrend(host, dates, series) {
+  if (!series.length) {
+    host.append(element("p","등록된 불량 유형이 없습니다."));
+    return;
+  }
+  const graph = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  graph.setAttribute("viewBox","0 0 440 130");
+  graph.setAttribute("class","trend");
+  graph.setAttribute("role","img");
+  graph.setAttribute("aria-label", host.firstElementChild.textContent + " 건수");
+  const peak = Math.max(1, ...series.flatMap(item => item.counts));
+  const step = Math.ceil(peak/4);
+  const max = step * Math.ceil(peak/step);
+  const x = index => 34 + 65 * index;
+  const y = value => 106 - 94 * value / max;
+  function shape(tag, attributes, label) {
+    const node = document.createElementNS(graph.namespaceURI,tag);
+    for (const [name,value] of Object.entries(attributes)) node.setAttribute(name,value);
+    if (label !== undefined) node.textContent = label;
+    return node;
+  }
+  for (let tick=0; tick<=max; tick+=step) {
+    graph.append(shape("line",{x1:34,x2:424,y1:y(tick),y2:y(tick),class:"trend-guide"}),
+      shape("text",{x:28,y:y(tick)+4,"text-anchor":"end",class:"trend-label"},tick));
+  }
+  dates.forEach((date,index) => graph.append(shape("text",{
+    x:x(index),y:125,"text-anchor":"middle",class:"trend-label"
+  },date.slice(5))));
+  const legend = container("trend-legend");
+  for (const {label,color,counts} of series) {
+    graph.append(shape("polyline",{
+      points:counts.map((count,index) => x(index)+","+y(count)).join(" "),
+      stroke:color,fill:"none","stroke-width":2.5
+    }));
+    counts.forEach((count,index) => {
+      const point = shape("circle",{cx:x(index),cy:y(count),r:3,fill:color});
+      point.append(shape("title",{},dates[index]+" · "+label+" "+count+"건"));
+      graph.append(point);
+    });
+    const key = element("span",undefined,{class:"key"});
+    key.append(dot(color),document.createTextNode(label));
+    legend.append(key);
+  }
+  host.append(legend,graph);
+}
+function dot(color){const d=element("i",undefined,{class:"dot"});d.style.background=color;return d;}
+let pendingRefresh=false;
+async function syncWorkspace(manual=false) {
+  if (refreshing || busy) return;
+  refreshing=true;
+  try {
+    const [revisions, session, worker]=await Promise.all([
+      api("/api/revisions"), api("/api/session"),
+      api("/health").catch(()=>({compute:false,engine:""}))
+    ]);
+    const changed=!connected||compute!==worker.compute||activeEngine!==worker.engine||editor!==session.editor;
+    const editorChanged=editor!==session.editor;
+    const engineChanged=activeEngine!==(worker.engine||"");
+    pendingRefresh ||= changed || hasNewRevisions(revisions);
+    connected=true; compute=worker.compute; activeEngine=worker.engine||""; editor=session.editor;
+    if(manual || editorChanged || canRefresh() && pendingRefresh) {
+      products=await api("/api/products");
+      pendingRefresh=false;
+      render();
+    } else if (changed) {
+      // A worker going offline must disable requests even during form edits.
+      for (const control of document.querySelectorAll("[data-compute-action]")) {
+        if(!compute || engineChanged) control.disabled=true;
+      }
+      shell();
+    }
+    byId("workspace-status").title="";
+  } catch(error) {
+    const wasConnected=connected;
+    connected=compute=editor=false;
+    if(wasConnected||manual) render();
+    byId("workspace-status").title=error.message;
+    if(manual) taskStatus("error","공동 작업공간 연결 오류",error.message);
+  } finally {refreshing=false;}
+}
+byId("login-toggle").onclick=async()=>{
+  if(!editor){byId("login-error").textContent="";byId("login-dialog").showModal();return;}
+  try {await api("/api/logout",{method:"POST"});editor=false;render();}
+  catch(error){taskStatus("error","로그아웃 오류",error.message);}
+};
+byId("login-form").onsubmit=async e=>{
+  e.preventDefault();
+  const password=byId("editor-password");
+  try {
+    await api("/api/login",{method:"POST",data:{email:byId("editor-email").value.trim(),password:password.value}});
+    editor=true;byId("login-dialog").close();render();
+  } catch(error){byId("login-error").textContent=error.message;}
+  finally{password.value="";}
+};
+document.addEventListener("runpod:changed",()=>syncWorkspace(true));
+render();syncWorkspace(true);
+setInterval(()=>syncWorkspace(),4000);
+window.addEventListener("focus",()=>syncWorkspace());
+
+</script>
+</body>
+</html>
+
